@@ -2,6 +2,14 @@
 
 本文件记录椰子音源（及前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
 
+## 春·清明 (2026-12-05，椰子音源)
+
+- **Walnut 音质适配**：根据 `WalnutBai/lx-lxwalnut-music-mobile` 的 `Quality` 定义与 `QUALITY_RANK`，新增 `master / atmos_plus / atmos / hires` 请求档识别，统一映射到母带优先链；标准 LX 的 `flac24bit` 保留。
+- **QQ 数字 ID 修复**：移植 Z·QQ 的 `resolveSongBySongId` 搜索转换，纯数字 songId 可自动取得 songmid 和 strMediaMid；同时兼容 meta 嵌套、tx_ 前缀与 strMediaMid 缺省，vkeys 不再强行把 songmid 当 mediaMid。
+- **移动网络兼容**：MF·Z 搜索和取链请求均由 HTTP 改为 HTTPS；免费与 VIP 返回的 QQ CDN 地址继续使用 HTTPS。
+- **8 秒客户端窗口**：Walnut `withMainProcessTimeout` 默认 8 秒，脚本总预算由 9.5 秒降为 7 秒，避免直链已生成却被主流程提前取消。
+- **提高播放验证标准**：不再只验证 HEAD。使用客户端同款 Android User-Agent，QQ 免费/VIP/纯数字 ID 均通过 `GET Range: bytes=0-65535` 的 206 响应、文件头检查、ffprobe 解码与完整时长检查；Walnut 四个扩展档全部通过，五平台 Range 回归全部通过。
+
 ## 春·春分 (2026-12-05，椰子音源)
 
 - **全平台母带优先**：最高档统一按 Master → Hi-Res/臻品 → Lossless 尝试。新增 Thomas 网易 `wy_song_kw.php` 母带后端，网易官方与 Thomas 酷我/酷狗均支持 `jymaster / hires / lossless`；QQ 使用 vkeys 当前最高可用的臻品档位；咪咕保留已验证的 ZQ24。网易《海阔天空》超清母带实测 181,756,578 字节。

@@ -4,9 +4,9 @@
 
 > 本项目原名 **新星澜音乐源 (StellarWave Music Source)**，现改版为 **椰子音源**，原仓库 [Miao-moe/Stellarwave-Music-Source](https://github.com/Miao-moe/Stellarwave-Music-Source) 已更名为本仓库，原作者为 曦&無名&云汀（Miao-moe），在此致谢。
 
-椰子音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台。春·惊蛰起新增五个从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、9.5 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
+椰子音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
-版本号采用「季·节气」制：当前季为 **春**，当前版本为 **春分**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。脚本固定命名为 `coconut.js`，不再随节气改名，订阅地址保持不变。
+版本号采用「季·节气」制：当前季为 **春**，当前版本为 **清明**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。脚本固定命名为 `coconut.js`，不再随节气改名，订阅地址保持不变。
 
 ---
 
@@ -27,8 +27,8 @@
 
 ## ✨ 特性
 
-- **母带优先**：LX 的 `flac24bit` 最高档按 Master → Hi-Res/臻品 → FLAC 尝试；网易使用 `jymaster`，酷我/酷狗优先 `jymaster`，QQ 使用当前上游最高可取的臻品音频，咪咕使用 ZQ24。上游静默降级为 MP3 时不会冒充母带。
-- **QQ VIP 修复**：vkeys 高音质前置，修正音质代码并强制 HTTPS；QQ 官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`，按账号权限获取 VIP/高音质。
+- **母带优先**：标准 LX 的 `flac24bit` 与 Walnut 的 `master / atmos_plus / atmos / hires` 均进入最高音质链，按 Master → Hi-Res/臻品 → FLAC 尝试；上游静默降级为 MP3 时不会冒充母带。
+- **QQ VIP 与 Walnut 修复**：vkeys 高音质前置，修正音质代码并强制 HTTPS；支持纯数字 songId 自动转换 songmid/strMediaMid，兼容 meta 嵌套与 tx_ 前缀；QQ 官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
 - **MF 转 LX 上游**：静态移植 Z·QQ、Thomas·网易/酷我/酷狗、咪咕 PC、温·咪咕六个 MF 取链后端，统一转换为 LX 音质与 URL 格式。
 - **多后端兜底**：五大平台共 29 个后端，任一后端失效自动切换下一个，单一后端故障不影响整体可用性。
 - **结构化调度**：统一音源注册表集中管理平台、音质和后端；网络故障采用 10 分钟路由冷却，同一请求内不重复撞击，内容缺失或无权限不误伤整个后端。
@@ -52,7 +52,7 @@
 | 酷狗音乐 (kg) | 128k, 320k, flac, flac24bit |
 | 咪咕音乐 (mg) | 128k, 320k, flac, flac24bit |
 
-音质取值与洛雪官方自定义源文档保持一致（`128k / 320k / flac / flac24bit`）。高音质能否获取取决于歌曲版权与账号权限：网易云配置 Cookie 后按账号实际权限请求，无权限时自动降级为普通音质，不做任何会员绕过。
+标准洛雪使用 `128k / 320k / flac / flac24bit`；Walnut 移动端扩展的 `master / atmos_plus / atmos / hires` 也已适配，并统一进入母带优先链。高音质能否获取取决于歌曲版权与账号权限：无权限时自动降级为普通音质，不做任何会员绕过。
 
 ---
 
@@ -97,6 +97,13 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/coc
 ---
 
 ## 📈 更新日志
+
+### 春·清明 (2026-12-05)
+
+- 按 [Walnut 移动端源码](https://github.com/WalnutBai/lx-lxwalnut-music-mobile) 适配 `master / atmos_plus / atmos / hires`，修复扩展档被音源当成未知类型的问题。
+- QQ 支持纯数字 songId 自动解析 songmid/strMediaMid，并兼容 meta 嵌套和 tx_ 前缀；MF·Z 接口全链路 HTTPS。
+- 总取链预算降为 7 秒，避开客户端默认 8 秒主流程超时。
+- 免费 QQ、VIP QQ、数字 ID 和 Walnut 四个扩展档均通过客户端同款 Android UA 的 Range 206 与 ffprobe 解码验证；五平台 Range 回归全部通过。
 
 ### 春·春分 (2026-12-05)
 

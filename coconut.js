@@ -1,7 +1,7 @@
 /**
  * @name 椰子音源
- * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·春分版）
- * @version 春·春分
+ * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·清明版）
+ * @version 春·清明
  * @author 椰椰
  * @homepage https://github.com/Miao-moe/Coconut-Music-Source
  * @tx_cookie null
@@ -13,6 +13,14 @@
  * @apizero_key null
  * @migu_wen_key null
  * @changelog
+ *   - 春·清明 Walnut 移动端 QQ 播放适配（2026-12-05）：
+ *     1) 根据 WalnutBai/lx-lxwalnut-music-mobile 源码，新增 master/atmos_plus/atmos/hires
+ *        请求档识别并映射母带优先链；保留标准 LX flac24bit，未知档不再直接掉到 128k。
+ *     2) 补齐 Z·QQ 数字 songId 搜索转换 songmid/strMediaMid，兼容 meta 嵌套、tx_ 前缀和
+ *        strMediaMid 缺省；MF·Z 搜索与取链接口均改为 HTTPS。
+ *     3) Walnut 主流程默认 8 秒超时，脚本总预算从 9.5 秒降到 7 秒，给桥接和播放器留出余量。
+ *     4) 使用客户端同款 Android UA 验证免费/VIP/纯数字 ID：Range 206、文件签名正确、
+ *        ffprobe 可解码且时长完整；master/atmos_plus/atmos/hires 与标准四档均通过。
  *   - 春·春分 全平台母带优先与 QQ VIP 修复（2026-12-05）：
  *     1) 最高档统一按 Master → Hi-Res/臻品 → Lossless 尝试；新增 Thomas 网易
  *        wy_song_kw 母带后端，《海阔天空》超清母带实测 181,756,578 字节；
@@ -249,14 +257,14 @@ const inBackendCooldown = (source, name) => {
   return true
 }
 
-// ==================== 音质列表（对齐官方自定义源文档有效值） ====================
-// 平台顺序即音源列表展示顺序：实测可用的网易/酷我优先（春·雨水）
+// ==================== 音质列表（标准 LX + Walnut 移动端扩展档） ====================
+// Walnut 使用 master/atmos_plus/atmos/hires，标准 LX 使用 flac24bit；全部保留，内部统一映射。
 const MUSIC_QUALITY = {
-  wy: ['128k', '320k', 'flac', 'flac24bit'],
-  kw: ['128k', '320k', 'flac', 'flac24bit'],
-  tx: ['128k', '320k', 'flac', 'flac24bit'],
-  kg: ['128k', '320k', 'flac', 'flac24bit'],
-  mg: ['128k', '320k', 'flac', 'flac24bit'],
+  wy: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
+  kw: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
+  tx: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
+  kg: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
+  mg: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
 }
 const MUSIC_SOURCE = Object.keys(MUSIC_QUALITY)
 const LOWEST_QUALITY = '128k'
@@ -440,17 +448,51 @@ const contentError = (message) => {
   return error
 }
 
-// Z 系列 QQ v0.4.1：ws.suol.cc/qq/qq_php.php（原作者 Super Z / 温）
+// Z 系列 QQ v0.4.1：补齐原插件的数字 songId → songmid/mediaMid 转换。
+const QQ_META_CACHE = new Map()
+const resolveQQMeta = async (songmid, musicInfo = {}) => {
+  const input = String(songmid || '').replace(/^tx[_-]/i, '').trim()
+  const nested = musicInfo.meta || {}
+  const directMid = String(musicInfo.songmid || nested.songmid || (!/^\d+$/.test(input) ? input : '')).replace(/^tx[_-]/i, '').trim()
+  const mediaMid = String(musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || nested.strMediaMid || '').trim()
+  if (directMid && !/^\d+$/.test(directMid)) return { songmid: directMid, mediaMid }
+
+  const numericId = String(musicInfo.songId || musicInfo.id || nested.songId || nested.id || input).replace(/^tx[_-]/i, '').trim()
+  if (!/^\d+$/.test(numericId)) throw contentError('QQ: 缺少有效的 songmid 或数字 songId')
+  if (QQ_META_CACHE.has(numericId)) return QQ_META_CACHE.get(numericId)
+  const title = String(musicInfo.name || musicInfo.title || '').trim()
+  if (!title) throw contentError('QQ: 数字 songId 需要歌曲名称用于转换')
+
+  const params = { path: 'search', key: title, pageNo: 1, pageSize: 10, t: 0 }
+  const res = await httpFetch('https://ws.suol.cc/qq/qq_php.php?' + objToForm(params), {
+    method: 'GET', timeout: 4500,
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/', Accept: 'application/json' },
+  })
+  const data = res.body && res.body.data
+  const rows = data && (data.list || data.songlist || data.songList)
+  if (!res.body || Number(res.body.result) !== 100 || !Array.isArray(rows) || !rows.length) {
+    throw contentError('QQ: 数字 songId 转换无结果')
+  }
+  const matched = rows.find(row => String(row.songid || row.songId || '') === numericId) || rows[0]
+  const result = {
+    songmid: String(matched.songmid || matched.mid || ''),
+    mediaMid: String(matched.strMediaMid || matched.media_mid || (matched.file && matched.file.media_mid) || ''),
+  }
+  if (!result.songmid) throw contentError('QQ: 搜索结果缺少 songmid')
+  Logger.info('tx', '数字ID转换 ' + numericId + ' -> ' + result.songmid + (result.mediaMid ? ' / mediaMid 已获取' : ''))
+  if (QQ_META_CACHE.size >= 200) QQ_META_CACHE.delete(QQ_META_CACHE.keys().next().value)
+  QQ_META_CACHE.set(numericId, result)
+  return result
+}
+
 const MF_Z_QQ_QUALITY = { '128k': '128', '320k': '320', flac: 'flac', flac24bit: 'flac' }
 const mfZQQ = async (songmid, quality, musicInfo = {}) => {
-  const id = String(songmid || '').trim()
   const type = MF_Z_QQ_QUALITY[quality]
-  if (!id || /^\d+$/.test(id)) throw contentError('Z·QQ: 需要 songmid，而不是数字 songId')
   if (!type) throw contentError('Z·QQ: 不支持的音质')
-  const mediaMid = String(musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || id)
-  const params = { path: 'song/url', id, type }
-  if (mediaMid && mediaMid !== id) params.mediaId = mediaMid
-  const res = await httpFetch('http://ws.suol.cc/qq/qq_php.php?' + objToForm(params), {
+  const meta = await resolveQQMeta(songmid, musicInfo)
+  const params = { path: 'song/url', id: meta.songmid, type }
+  if (meta.mediaMid && meta.mediaMid !== meta.songmid) params.mediaId = meta.mediaMid
+  const res = await httpFetch('https://ws.suol.cc/qq/qq_php.php?' + objToForm(params), {
     method: 'GET', timeout: 4500,
     headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/', Accept: 'application/json' },
   })
@@ -514,8 +556,10 @@ const getTxLoginInfo = () => {
 const vkeysQQ = async (songmid, quality, musicInfo = {}) => {
   const q = VKEYS_QUALITY[quality]
   if (!q) throw contentError('vkeys: 不支持的音质')
-  const mediaMid = musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || songmid
-  const query = objToForm({ mid: songmid, mediaMid, quality: q })
+  const meta = await resolveQQMeta(songmid, musicInfo)
+  const params = { mid: meta.songmid, quality: q }
+  if (meta.mediaMid) params.mediaMid = meta.mediaMid
+  const query = objToForm(params)
   const res = await httpFetch('https://api.vkeys.cn/v2/music/tencent/geturl?' + query, {
     method: 'GET', timeout: 5000, headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
   })
@@ -538,14 +582,15 @@ const TX_BACKENDS = [
       const fileInfo = TX_FILE_CONFIG[quality]
       if (!fileInfo) throw contentError('QQ官方vkey: 不支持的音质')
       // 文件名使用 strMediaMid，songmid 只作为查询参数；登录时 uin 必须与 Cookie 一致。
-      const mediaMid = musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || songmid
+      const meta = await resolveQQMeta(songmid, musicInfo)
+      const mediaMid = meta.mediaMid || meta.songmid
       const file = fileInfo.s + mediaMid + fileInfo.e
       const loginInfo = getTxLoginInfo()
       const reqData = {
         req_0: {
           module: 'vkey.GetVkeyServer', method: 'CgiGetVkey',
           param: {
-            filename: [file], guid: randomGuid(), songmid: [songmid], songtype: [0],
+            filename: [file], guid: randomGuid(), songmid: [meta.songmid], songtype: [0],
             uin: loginInfo.uin, loginflag: HAS_TX_COOKIE ? 1 : 0, loginType: loginInfo.loginType, platform: '20',
           },
         },
@@ -1186,9 +1231,11 @@ const uniq = (arr) => {
 // 从请求档位逐级向下回退，避免 flac 不可用时直接跳到 128k；故障路由在同一请求内
 // 不会重复消耗后续音质的预算，内容缺失/无权限则允许继续降级。
 const QUALITY_ORDER = ['flac24bit', 'flac', '320k', '128k']
+const WALNUT_QUALITY_ALIAS = { master: 'flac24bit', atmos_plus: 'flac24bit', atmos: 'flac24bit', hires: 'flac24bit' }
 const getQualityCandidates = (source, requestedQuality) => {
   const supported = MUSIC_QUALITY[source] || [LOWEST_QUALITY]
-  const requested = supported.includes(requestedQuality) ? requestedQuality : LOWEST_QUALITY
+  const normalized = WALNUT_QUALITY_ALIAS[requestedQuality] || requestedQuality
+  const requested = supported.includes(normalized) ? normalized : LOWEST_QUALITY
   const start = QUALITY_ORDER.indexOf(requested)
   const candidates = uniq(QUALITY_ORDER.slice(start < 0 ? QUALITY_ORDER.length - 1 : start))
     .filter(q => supported.includes(q))
@@ -1198,7 +1245,8 @@ const getQualityCandidates = (source, requestedQuality) => {
 // ==================== 核心请求（日志 + 冷却 + 时间预算 + 顺序兜底） ====================
 // 调度策略：顺序兜底 + 路由级冷却 + 单后端硬超时 + 逐级降音质。
 // 网络/协议故障才冷却；歌曲不存在、未配置、无权限等内容错误不影响其他歌曲。
-const REQUEST_BUDGET_MS = 9500
+// Walnut 主流程默认 8 秒超时，留 1 秒给脚本桥接与播放器，避免 URL 已生成却被客户端取消。
+const REQUEST_BUDGET_MS = 7000
 const MIN_ATTEMPT_BUDGET_MS = 1200
 const BACKEND_TIMEOUT_MS = 4500
 const CONTENT_ERROR_PATTERN = /缺少|不支持|未配置|会员|付费|试听|无权限|无数据|歌曲下线|未匹配|暂无音源|鉴权失败|无可用直链/
@@ -1349,7 +1397,7 @@ MUSIC_SOURCE.forEach((item) => {
 send(EVENT_NAMES.inited, { openDevTools: false, sources: musicSources })
 
 // 启动日志（同时写入环形缓冲，可用 __coconutLog.dump() 导出）
-Logger.info('INIT', '椰子音源 春·春分 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
+Logger.info('INIT', '椰子音源 春·清明 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
 Logger.info('INIT', '平台顺序: ' + MUSIC_SOURCE.join(' -> '))
 Logger.info('INIT', '后端数: ' + MUSIC_SOURCE.map(key => SOURCE_CONFIG[key].name + '=' + SOURCE_CONFIG[key].backends.length).join(' | '))
 Logger.info('INIT', '兜底策略: MF/LX 顺序兜底 + 路由冷却 ' + Math.round(BACKEND_COOLDOWN_MS / 60000) + ' 分钟 + 单后端 ' + BACKEND_TIMEOUT_MS + 'ms + 总预算 ' + REQUEST_BUDGET_MS + 'ms')
