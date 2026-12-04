@@ -1,7 +1,7 @@
 /**
  * @name 椰子音源
- * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·惊蛰版）
- * @version 春·惊蛰
+ * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·春分版）
+ * @version 春·春分
  * @author 椰椰
  * @homepage https://github.com/Miao-moe/Coconut-Music-Source
  * @tx_cookie null
@@ -13,6 +13,15 @@
  * @apizero_key null
  * @migu_wen_key null
  * @changelog
+ *   - 春·春分 全平台母带优先与 QQ VIP 修复（2026-12-05）：
+ *     1) 最高档统一按 Master → Hi-Res/臻品 → Lossless 尝试；新增 Thomas 网易
+ *        wy_song_kw 母带后端，《海阔天空》超清母带实测 181,756,578 字节；
+ *        网易官方与酷我/酷狗 Thomas 均按 jymaster/hires/lossless 逐级尝试。
+ *     2) QQ vkeys 前置，修正 128/320/SQ/最高档代码并统一 HTTPS；16 为 AI 人声消音，已移除。
+ *        实测 VIP《一笑倾城》128k/320k/FLAC/臻品全景声四档均取得完整直链。
+ *     3) QQ 官方登录请求从 @tx_cookie 提取 uin/loginType，避免 Cookie 与空 uin 不一致；
+ *        母带/VIP 可用范围仍取决于上游歌曲和账号权限。
+ *     4) 上游静默返回 M500/M800 等有损文件时，不再冒充母带或无损；脚本固定命名 coconut.js。
  *   - 春·惊蛰 MF 转 LX 与结构优化（2026-12-05）：
  *     1) 移植并实测五个 MF 上游：Z·QQ、Thomas·酷我/酷狗、咪咕 PC、温·咪咕；
  *        仅移植 getMediaSource 所需逻辑，不依赖 axios、不远程执行插件代码。
@@ -260,7 +269,12 @@ const TX_FILE_CONFIG = {
   flac24bit: { s: 'AI00', e: '.flac' },
 }
 
-const WY_LEVEL_MAP = { '128k': 'standard', '320k': 'exhigh', flac: 'lossless', flac24bit: 'hires' }
+const WY_LEVEL_CANDIDATES = {
+  '128k': ['standard'],
+  '320k': ['exhigh'],
+  flac: ['lossless'],
+  flac24bit: ['jymaster', 'hires', 'lossless'],
+}
 
 const KW_BR_MAP = { '128k': '128kmp3', '320k': '320kmp3', flac: '2000kflac', flac24bit: '4000kflac' }
 const KW_APIZERO_Q_MAP = { '128k': 'h', '320k': 'p', flac: 'ff', flac24bit: 'ff' }
@@ -442,56 +456,101 @@ const mfZQQ = async (songmid, quality, musicInfo = {}) => {
   })
   const d = res.body
   const url = d && (typeof d.data === 'string' ? d.data : d.data && d.data.url)
-  if (d && Number(d.result) === 100 && url) return url
+  if (d && Number(d.result) === 100 && url) return normalizeUrl(url).replace(/^http:\/\//, 'https://')
   throw contentError('Z·QQ: ' + ((d && (d.errMsg || d.message || d.msg)) || '无可用直链'))
 }
 
-// Thomas MF：酷我 kw.php、酷狗 kg_song_kw.php；失败时由后续官方后端接管。
-const MF_THOMAS_QUALITY = { '128k': 'standard', '320k': 'exhigh', flac: 'lossless', flac24bit: 'hires' }
+// Thomas MF：最高档严格按 Master → Hi-Res → Lossless 尝试。
+const MF_THOMAS_LEVELS = {
+  '128k': ['standard'],
+  '320k': ['exhigh'],
+  flac: ['lossless'],
+  flac24bit: ['jymaster', 'hires', 'lossless'],
+}
 const mfThomas = async (source, songId, quality) => {
   const id = String(songId || '').trim()
-  // 酷我 hires 实测会误回 M800 320k；flac24bit 优先取已验证的 FLAC，而不是冒充高音质。
-  const level = source === 'kw' && quality === 'flac24bit' ? 'lossless' : MF_THOMAS_QUALITY[quality]
+  const levels = MF_THOMAS_LEVELS[quality]
   if (!id) throw contentError('Thomas: 缺少歌曲 ID')
-  if (!level) throw contentError('Thomas: 不支持的音质')
-  const endpoint = source === 'kw' ? 'kw.php' : 'kg_song_kw.php'
-  const query = objToForm({ id, type: 'json', level })
-  const res = await httpFetch('https://musicapi.haitangw.net/music/' + endpoint + '?' + query, {
-    method: 'GET', timeout: 4500,
-    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-  })
-  const d = res.body
-  const url = d && d.data && (d.data.url || d.data.music_url)
-  if (d && Number(d.code) === 200 && url) return url
-  throw contentError('Thomas: ' + ((d && (d.msg || d.message)) || '无可用直链'))
+  if (!levels) throw contentError('Thomas: 不支持的音质')
+  const endpoint = source === 'kw' ? 'kw.php' : source === 'wy' ? 'wy_song_kw.php' : 'kg_song_kw.php'
+  let lastError = '无可用直链'
+  for (const level of levels) {
+    const query = objToForm({ id, type: 'json', level })
+    const res = await httpFetch('https://musicapi.haitangw.net/music/' + endpoint + '?' + query, {
+      method: 'GET', timeout: 4500,
+      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+    })
+    const d = res.body
+    const url = d && d.data && (d.data.url || d.data.music_url)
+    if (!d || Number(d.code) !== 200 || !url || url === 'None') {
+      lastError = (d && (d.msg || d.message)) || lastError
+      continue
+    }
+    // 上游会对不支持的 level 静默降级；M800/M500 等 MP3 不能冒充母带或无损。
+    if ((quality === 'flac' || quality === 'flac24bit') && /\/(?:M500|M800|C2000|C4000|C6000|O6000)/i.test(url)) {
+      lastError = level + ' 仅返回有损音频'
+      continue
+    }
+    return url
+  }
+  throw contentError('Thomas: ' + lastError)
 }
 
 // ==================== QQ 音乐后端池 ====================
-// 排序策略（春·惊蛰）：实测可用的 MF·Z QQ 前置，官方修正版与 vkeys 随后，
-// 需要填密钥的后端放最后；已确认失效的旧接口不进入兜底链。
+// vkeys 已实测可返回付费歌曲的 HQ/SQ/臻品全景声，前置以减少 VIP 在空链路上的等待。
+// 最高档使用 14（臻品全景声），16 是 AI 人声消音，绝不能作为高音质使用。
+const VKEYS_QUALITY = { '128k': '6', '320k': '8', flac: '11', flac24bit: '14' }
+const getTxLoginInfo = () => {
+  if (!HAS_TX_COOKIE) return { uin: '0', loginType: 0 }
+  const readCookie = (name) => {
+    const match = new RegExp('(?:^|;\\s*)' + name + '=([^;]*)').exec(TX_COOKIE)
+    return match ? decodeURIComponent(match[1]) : ''
+  }
+  const rawUin = readCookie('uin') || readCookie('p_uin') || readCookie('wxuin')
+  const uin = rawUin.replace(/\D/g, '') || '0'
+  const loginType = !readCookie('uin') && !readCookie('p_uin') && readCookie('wxuin') ? 2 : 1
+  return { uin, loginType }
+}
+const vkeysQQ = async (songmid, quality, musicInfo = {}) => {
+  const q = VKEYS_QUALITY[quality]
+  if (!q) throw contentError('vkeys: 不支持的音质')
+  const mediaMid = musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || songmid
+  const query = objToForm({ mid: songmid, mediaMid, quality: q })
+  const res = await httpFetch('https://api.vkeys.cn/v2/music/tencent/geturl?' + query, {
+    method: 'GET', timeout: 5000, headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+  })
+  const d = res.body
+  if (d && d.code === 200 && d.data && d.data.url) {
+    if (d.data.quality && /消音|伴奏/.test(d.data.quality)) throw contentError('vkeys: 非原曲高音质')
+    if (isTxTrialUrl(d.data.url)) throw contentError('vkeys: 仅试听片段（RS）')
+    return normalizeUrl(d.data.url).replace(/^http:\/\//, 'https://')
+  }
+  throw contentError('vkeys: ' + ((d && d.message) || '无数据'))
+}
 const TX_BACKENDS = [
   {
-    name: 'MF·Z QQ',
-    fetch: mfZQQ,
+    name: 'vkeys·VIP高音质',
+    fetch: vkeysQQ,
   },
   {
     name: 'QQ官方vkey',
     fetch: async (songmid, quality, musicInfo = {}) => {
       const fileInfo = TX_FILE_CONFIG[quality]
-      if (!fileInfo) throw new Error('QQ官方vkey: 不支持的音质')
-      // 文件名应使用 strMediaMid，songmid 仅用于 songmid 参数；旧版混用会导致 purl 为空。
+      if (!fileInfo) throw contentError('QQ官方vkey: 不支持的音质')
+      // 文件名使用 strMediaMid，songmid 只作为查询参数；登录时 uin 必须与 Cookie 一致。
       const mediaMid = musicInfo.strMediaMid || musicInfo.mediaMid || musicInfo.mediaId || songmid
       const file = fileInfo.s + mediaMid + fileInfo.e
+      const loginInfo = getTxLoginInfo()
       const reqData = {
         req_0: {
           module: 'vkey.GetVkeyServer', method: 'CgiGetVkey',
           param: {
             filename: [file], guid: randomGuid(), songmid: [songmid], songtype: [0],
-            uin: '0', loginflag: HAS_TX_COOKIE ? 1 : 0, platform: '20',
+            uin: loginInfo.uin, loginflag: HAS_TX_COOKIE ? 1 : 0, loginType: loginInfo.loginType, platform: '20',
           },
         },
-        loginUin: '0',
-        comm: { uin: '0', format: 'json', ct: 24, cv: 0 },
+        loginUin: loginInfo.uin,
+        comm: { uin: loginInfo.uin, format: 'json', ct: 24, cv: 0 },
       }
       const headers = { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/' }
       if (HAS_TX_COOKIE) headers.Cookie = TX_COOKIE
@@ -500,32 +559,15 @@ const TX_BACKENDS = [
       if (d && d.req_0 && d.req_0.data && d.req_0.data.midurlinfo && d.req_0.data.midurlinfo[0] && d.req_0.data.midurlinfo[0].purl) {
         const sip = (d.req_0.data.sip && d.req_0.data.sip.length) ? d.req_0.data.sip : ['https://dl.stream.qqmusic.qq.com/']
         const full = sip[Math.floor(Math.random() * sip.length)] + d.req_0.data.midurlinfo[0].purl
-        if (isTxTrialUrl(full)) throw new Error('QQ官方vkey: 仅试听片段（RS），配置 @tx_cookie 可按账号权限获取')
-        return full
+        if (isTxTrialUrl(full)) throw contentError('QQ官方vkey: 仅试听片段（RS），配置 @tx_cookie 可按账号权限获取')
+        return normalizeUrl(full).replace(/^http:\/\//, 'https://')
       }
-      throw new Error('QQ官方vkey: 无数据')
+      throw contentError('QQ官方vkey: 无数据')
     },
   },
   {
-    name: 'vkeys',
-    fetch: async (songmid, quality) => {
-      const qualityMap = { '128k': '8', '320k': '9', flac: '10', flac24bit: '16' }
-      const q = qualityMap[quality]
-      if (!q) throw new Error('vkeys: 不支持的音质')
-      const res = await httpFetch('https://api.vkeys.cn/v2/music/tencent/geturl?mid=' + encodeURIComponent(songmid) + '&quality=' + q, {
-        method: 'GET', timeout: 5000, headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-      })
-      const d = res.body
-      if (d && d.code === 200 && d.data && d.data.url) {
-        if (isTxTrialUrl(d.data.url)) throw new Error('vkeys: 仅试听片段（RS）')
-        return d.data.url
-      }
-      if (d && d.data && d.data.url) {
-        if (isTxTrialUrl(d.data.url)) throw new Error('vkeys: 仅试听片段（RS）')
-        return d.data.url
-      }
-      throw new Error('vkeys: ' + ((d && d.message) || '无数据'))
-    },
+    name: 'MF·Z QQ',
+    fetch: mfZQQ,
   },
   {
     name: 'HYWmusic',
@@ -536,28 +578,36 @@ const TX_BACKENDS = [
 // ==================== 网易云后端池 ====================
 const WY_BACKENDS = [
   {
+    name: 'MF·Thomas 网易母带',
+    fetch: async (songmid, quality) => mfThomas('wy', songmid, quality),
+  },
+  {
     name: '网易云官方',
     fetch: async (songmid, quality) => {
-      const level = WY_LEVEL_MAP[quality] || 'standard'
+      const levels = WY_LEVEL_CANDIDATES[quality] || ['standard']
       const eapiUrl = '/api/song/enhance/player/url/v1'
-      const payload = { ids: [Number(songmid)], level, encodeType: 'flac', immerseType: 'c51' }
-      const encrypted = wyEapi(eapiUrl, payload)
       let cookieValue = 'os=pc; appver=; osver=; deviceId=pyncm!'
       if (HAS_WY_COOKIE) cookieValue = WY_COOKIE + '; ' + cookieValue
-      const res = await httpFetch('https://interface3.music.163.com/eapi/song/enhance/player/url/v1', {
-        method: 'POST', timeout: 5000,
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/2.10.2.200154',
-          Referer: 'https://music.163.com/',
-          Cookie: cookieValue,
-        },
-        body: 'params=' + encrypted.params,
-      })
-      const d = res.body
-      if (d && d.data && d.data[0] && d.data[0].url && !d.data[0].freeTrialInfo) return d.data[0].url
-      if (d && d.data && d.data[0] && d.data[0].freeTrialInfo) throw new Error('VIP歌曲仅试听（配置 @wy_cookie 后按账号权限获取）')
-      throw new Error('网易云官方: 无数据')
+      let lastError = '无数据'
+      for (const level of levels) {
+        const payload = { ids: [Number(songmid)], level, encodeType: 'flac', immerseType: 'c51' }
+        const encrypted = wyEapi(eapiUrl, payload)
+        const res = await httpFetch('https://interface3.music.163.com/eapi/song/enhance/player/url/v1', {
+          method: 'POST', timeout: 5000,
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/2.10.2.200154',
+            Referer: 'https://music.163.com/',
+            Cookie: cookieValue,
+          },
+          body: 'params=' + encrypted.params,
+        })
+        const d = res.body
+        const song = d && d.data && d.data[0]
+        if (song && song.url && !song.freeTrialInfo) return song.url
+        lastError = song && song.freeTrialInfo ? 'VIP歌曲仅试听（配置 @wy_cookie 后按账号权限获取）' : level + ' 无数据'
+      }
+      throw contentError('网易云官方: ' + lastError)
     },
   },
   {
@@ -1299,7 +1349,7 @@ MUSIC_SOURCE.forEach((item) => {
 send(EVENT_NAMES.inited, { openDevTools: false, sources: musicSources })
 
 // 启动日志（同时写入环形缓冲，可用 __coconutLog.dump() 导出）
-Logger.info('INIT', '椰子音源 春·惊蛰 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
+Logger.info('INIT', '椰子音源 春·春分 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
 Logger.info('INIT', '平台顺序: ' + MUSIC_SOURCE.join(' -> '))
 Logger.info('INIT', '后端数: ' + MUSIC_SOURCE.map(key => SOURCE_CONFIG[key].name + '=' + SOURCE_CONFIG[key].backends.length).join(' | '))
 Logger.info('INIT', '兜底策略: MF/LX 顺序兜底 + 路由冷却 ' + Math.round(BACKEND_COOLDOWN_MS / 60000) + ' 分钟 + 单后端 ' + BACKEND_TIMEOUT_MS + 'ms + 总预算 ' + REQUEST_BUDGET_MS + 'ms')

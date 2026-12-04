@@ -2,6 +2,14 @@
 
 本文件记录椰子音源（及前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
 
+## 春·春分 (2026-12-05，椰子音源)
+
+- **全平台母带优先**：最高档统一按 Master → Hi-Res/臻品 → Lossless 尝试。新增 Thomas 网易 `wy_song_kw.php` 母带后端，网易官方与 Thomas 酷我/酷狗均支持 `jymaster / hires / lossless`；QQ 使用 vkeys 当前最高可用的臻品档位；咪咕保留已验证的 ZQ24。网易《海阔天空》超清母带实测 181,756,578 字节。
+- **拒绝虚标音质**：Thomas 对不支持的高级 level 可能静默返回 M500/M800 等 MP3，现在会识别并继续尝试下一档/后端，不再将有损音频冒充母带或无损。
+- **QQ VIP 修复**：vkeys 前置；128k/320k/FLAC/最高档代码分别修正为 6/8/11/14，移除会返回 AI 人声消音的 16；补充 mediaMid 并将直链升级为 HTTPS。VIP《一笑倾城》四档均通过真实 HEAD，320k 9,278,268 字节、FLAC 28,133,874 字节、臻品全景声 27,552,584 字节。
+- **QQ 登录态**：官方 vkey 从 `@tx_cookie` 提取 uin 与 loginType，并同步到 param/loginUin/comm，避免 Cookie 已填写但请求仍使用空 uin。
+- **固定订阅地址**：主脚本改名为 `coconut.js`，后续节气升级不再修改文件名；本版为春分，下一版也继续使用该地址。
+
 ## 春·惊蛰 (2026-12-05，椰子音源)
 
 - **新增 MF 转 LX 适配层**：静态移植 MusicFree 插件的 `getMediaSource` 逻辑为五个 LX 后端，不依赖 axios、不远程执行插件代码。新增 Z·QQ（`ws.suol.cc`）、Thomas·酷我/酷狗（`musicapi.haitangw.net`）、Domdkw 咪咕 PC（`app.c.vip.migu.cn`）与温·咪咕（`101.200.224.166/musicfree`）。
