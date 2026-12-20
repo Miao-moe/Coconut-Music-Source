@@ -18,7 +18,7 @@
 - [支持平台与音质](#-支持平台与音质)
 - [安装与使用](#-安装与使用)
 - [获取音源脚本](#-获取音源脚本)
-- [MusicFree 与澜音插件](#-musicfree-与澜音插件)
+- [MusicFree、澜音与 QZMusic 插件](#-musicfree澜音与-qzmusic-插件)
 - [可选配置](#-可选配置)
 - [更新日志](#-更新日志)
 - [路线图](#-路线图)
@@ -32,7 +32,7 @@
 ## ✨ 特性
 
 - **QQ 直链修复**：新增落月直链接口（`api.vkeys.cn/music/tencent/song/link`），按 6/8/10/14 音质代码逐档取链。实测 VIP《晴天》128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、臻品母带 186,980,254 字节，Range 206 与文件头全部通过；风控（110001）时自动换邻近档，RS01/RS02 试听一律丢弃。
-- **多端插件**：除 LX 脚本外，另提供 MusicFree 插件 [`lumen.mf.js`](./lumen.mf.js) 与澜音 v3 插件 [`lumen.ceru.js`](./lumen.ceru.js)，两者与主脚本共用同一套已验证的 QQ 取链逻辑。
+- **多端插件**：除 LX 脚本外，另提供 MusicFree 插件 [`lumen.mf.js`](./lumen.mf.js)、澜音 v3 插件 [`lumen.ceru.js`](./lumen.ceru.js) 与 QZMusic 插件 [`lumen.qz.js`](./lumen.qz.js)，三者与主脚本共用同一套已验证的 QQ 取链逻辑。
 - **母带优先**：标准 LX 的 `flac24bit` 与 Walnut 的 `master / atmos_plus / atmos / hires` 均进入最高音质链，按 Master → Hi-Res/臻品 → FLAC 尝试；上游静默降级为 MP3 时不会冒充母带。
 - **QQ VIP 与 Walnut 修复**：支持纯数字 songId 自动转换 songmid/mediaMid（改用 `c.y.qq.com` 搜索接口，不依赖时好时坏的 `ws.suol.cc`）；官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
 - **MF 转 LX 上游**：静态移植 Z·QQ、Thomas·网易/酷我/酷狗、咪咕 PC、温·咪咕六个 MF 取链后端，统一转换为 LX 音质与 URL 格式。
@@ -83,19 +83,21 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 
 ---
 
-## 🧩 MusicFree 与澜音插件
+## 🧩 MusicFree、澜音与 QZMusic 插件
 
-除 LX 自定义源外，本仓库同时提供两个 QQ 音乐插件，取链逻辑与 `lumen.js` 的「落月直链」一致：
+除 LX 自定义源外，本仓库同时提供三个 QQ 音乐插件，取链逻辑与 `lumen.js` 的「落月直链」一致：
 
 | 插件 | 文件 | 安装方式 |
 | --- | --- | --- |
 | MusicFree | [`lumen.mf.js`](./lumen.mf.js) | 「插件管理」→ 右上角加号 → 从本地文件安装，或填网络地址 `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.mf.js` |
 | 澜音 v3 | [`lumen.ceru.js`](./lumen.ceru.js) | 「设置 → 插件管理 → 添加插件」选择本地文件（需支持 v3 插件的澜音桌面） |
+| QZMusic | [`lumen.qz.js`](./lumen.qz.js) | QZ Music 插件管理导入该 JS，插件 ID 为 `lumen-qq` |
 
 - MusicFree 插件支持按歌名/歌手搜索、`low / standard / high / super` 四档取链与歌词。
 - 澜音插件提供 `music.search@1`、`music.resolve@1`、`music.lyrics@1` 三个协议，音质档为 `128k / 320k / flac / flac24bit`。
+- QZMusic 插件按 v2 规范导出 `pluginInfo`，实现 `musicSearch.search`、`getUrl`、`getLyric` 与 `hotSearch.getList`，音质档为 `128k / 320k / flac / flac24bit`。
 - 澜音插件源码位于 [`ceru-src`](./ceru-src)，修改后执行 `npm install && npm run build`，再把 `dist/plugin.js` 复制为根目录的 `lumen.ceru.js`。
-- 两个插件当前只覆盖 QQ 音乐；网易、酷我、酷狗、咪咕请继续使用 `lumen.js`。
+- 三个插件当前只覆盖 QQ 音乐；网易、酷我、酷狗、咪咕请继续使用 `lumen.js`。
 - 旧文件名 `coconut.js`、`shiguang.mf.js`、`shiguang.ceru.js` 已移除，请统一使用 `lumen.*`。
 
 ---
@@ -176,7 +178,7 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 ## 🗺 路线图
 
 - **下一版「夏·立夏」：适配 [Baka V2 插件](https://github.com/Zencok/baka-plugin-dev/blob/main/SKILL.md)**。目标形态为单个 UTF-8 无 BOM 的 `.js`，首行 `// @baka-provider 2`，导出 `module.exports = { manifest, handlers }`，handler 统一使用 `(request, sdk)`；优先交付 QQ 音乐的搜索与解析能力，取链复用本仓库已验证的落月直链。
-- 后续计划：MusicFree、澜音、Baka 三端的平台覆盖逐步对齐，并继续沿用日系文案与节气版本号。
+- 后续计划：MusicFree、澜音、QZMusic、Baka 四端的平台覆盖逐步对齐，并继续沿用日系文案与节气版本号。
 
 ---
 
