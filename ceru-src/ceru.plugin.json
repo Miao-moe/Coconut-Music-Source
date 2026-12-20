@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "description": "拾光音源的澜音 v3 插件：QQ 音乐搜索、播放直链与歌词。",
     "author": "栀夏",
-    "homepage": "https://github.com/Miao-moe/Coconut-Music-Source",
+    "homepage": "https://github.com/Miao-moe/Lumen-Music-Source",
     "dataSchemas": {
       "config": 1,
       "state": 1

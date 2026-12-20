@@ -1,6 +1,6 @@
 /**
  * @name 拾光音源
- * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·谷雨版）
+ * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·谷雨版）｜拾った光を、歌に還す。
  * @version 春·谷雨
  * @author 栀夏
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
