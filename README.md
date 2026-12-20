@@ -1,12 +1,12 @@
-# 椰子音源 (Coconut Music Source)
+# 拾光音源 (Shiguang Music Source)
 
-汇聚百川，只为每一首歌流畅抵达。
+拾一束光，让每一首歌重新响起。
 
-> 本项目原名 **新星澜音乐源 (StellarWave Music Source)**，现改版为 **椰子音源**，原仓库 [Miao-moe/Stellarwave-Music-Source](https://github.com/Miao-moe/Stellarwave-Music-Source) 已更名为本仓库，原作者为 曦&無名&云汀（Miao-moe），在此致谢。
+> 本项目原名 **新星澜音乐源 (StellarWave Music Source)**，后改版为 **椰子音源**，现更名为 **拾光音源**；仓库 [Miao-moe/Coconut-Music-Source](https://github.com/Miao-moe/Coconut-Music-Source) 保持不变。原作者为 曦&無名&云汀（Miao-moe），在此致谢。
 
-椰子音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
+拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 插件与澜音 v3 插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
-版本号采用「季·节气」制：当前季为 **春**，当前版本为 **清明**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。脚本固定命名为 `coconut.js`，不再随节气改名，订阅地址保持不变。
+版本号采用「季·节气」制：当前季为 **春**，当前版本为 **谷雨**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。脚本固定命名为 `coconut.js`，不再随节气改名，订阅地址保持不变。
 
 ---
 
@@ -16,6 +16,7 @@
 - [支持平台与音质](#-支持平台与音质)
 - [安装与使用](#-安装与使用)
 - [获取音源脚本](#-获取音源脚本)
+- [MusicFree 与澜音插件](#-musicfree-与澜音插件)
 - [可选配置](#-可选配置)
 - [更新日志](#-更新日志)
 - [接口维护](#-接口维护)
@@ -27,10 +28,12 @@
 
 ## ✨ 特性
 
+- **QQ 直链修复**：新增落月直链接口（`api.vkeys.cn/music/tencent/song/link`），按 6/8/10/14 音质代码逐档取链。实测 VIP《晴天》128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、臻品母带 186,980,254 字节，Range 206 与文件头全部通过；风控（110001）时自动换邻近档，RS01/RS02 试听一律丢弃。
+- **多端插件**：除 LX 脚本外，另提供 MusicFree 插件 [`shiguang.mf.js`](./shiguang.mf.js) 与澜音 v3 插件 [`shiguang.ceru.js`](./shiguang.ceru.js)，两者与主脚本共用同一套已验证的 QQ 取链逻辑。
 - **母带优先**：标准 LX 的 `flac24bit` 与 Walnut 的 `master / atmos_plus / atmos / hires` 均进入最高音质链，按 Master → Hi-Res/臻品 → FLAC 尝试；上游静默降级为 MP3 时不会冒充母带。
-- **QQ VIP 与 Walnut 修复**：vkeys 高音质前置，修正音质代码并强制 HTTPS；支持纯数字 songId 自动转换 songmid/strMediaMid，兼容 meta 嵌套与 tx_ 前缀；QQ 官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
+- **QQ VIP 与 Walnut 修复**：支持纯数字 songId 自动转换 songmid/mediaMid（改用 `c.y.qq.com` 搜索接口，不依赖时好时坏的 `ws.suol.cc`）；官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
 - **MF 转 LX 上游**：静态移植 Z·QQ、Thomas·网易/酷我/酷狗、咪咕 PC、温·咪咕六个 MF 取链后端，统一转换为 LX 音质与 URL 格式。
-- **多后端兜底**：五大平台共 29 个后端，任一后端失效自动切换下一个，单一后端故障不影响整体可用性。
+- **多后端兜底**：五大平台共 31 个后端，任一后端失效自动切换下一个，单一后端故障不影响整体可用性。
 - **结构化调度**：统一音源注册表集中管理平台、音质和后端；网络故障采用 10 分钟路由冷却，同一请求内不重复撞击，内容缺失或无权限不误伤整个后端。
 - **LRU 缓存**：同一歌曲同一音质 15 分钟内直接复用链接（最多 300 条），避免旧版 6 小时缓存复用已过期的签名 URL。
 - **音质自动降级**：从请求档位向低逐级回退（flac24bit → flac → 320k → 128k），优先保证能播。
@@ -60,7 +63,7 @@
 
 1. 打开洛雪音乐，进入「设置」→「音源管理」→「自定义音源」。
 2. 点击右上角「+」（或「新建」），把音源脚本的完整内容粘贴进编辑框。
-3. 保存并启用该音源，在播放页右上角把音源切换为「椰子音源」即可。
+3. 保存并启用该音源，在播放页右上角把音源切换为「拾光音源」即可。
 
 ---
 
@@ -74,6 +77,22 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/coc
 ```
 
 注意：脚本必须完整复制（从开头 `/**` 注释块到最后一行 `console.log`），中间截断会导致初始化失败。
+
+---
+
+## 🧩 MusicFree 与澜音插件
+
+除 LX 自定义源外，本仓库同时提供两个 QQ 音乐插件，取链逻辑与 `coconut.js` 的「落月直链」一致：
+
+| 插件 | 文件 | 安装方式 |
+| --- | --- | --- |
+| MusicFree | [`shiguang.mf.js`](./shiguang.mf.js) | 「插件管理」→ 右上角加号 → 从本地文件安装，或填网络地址 `https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/shiguang.mf.js` |
+| 澜音 v3 | [`shiguang.ceru.js`](./shiguang.ceru.js) | 「设置 → 插件管理 → 添加插件」选择本地文件（需支持 v3 插件的澜音桌面） |
+
+- MusicFree 插件支持按歌名/歌手搜索、`low / standard / high / super` 四档取链与歌词。
+- 澜音插件提供 `music.search@1`、`music.resolve@1`、`music.lyrics@1` 三个协议，音质档为 `128k / 320k / flac / flac24bit`。
+- 澜音插件源码位于 [`ceru-src`](./ceru-src)，修改后执行 `npm install && npm run build`，再把 `dist/plugin.js` 复制为根目录的 `shiguang.ceru.js`。
+- 两个插件当前只覆盖 QQ 音乐；网易、酷我、酷狗、咪咕请继续使用 `coconut.js`。
 
 ---
 
@@ -97,6 +116,14 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/coc
 ---
 
 ## 📈 更新日志
+
+### 春·谷雨 (2026-12-20)
+
+- 新增「落月直链」QQ 后端，按 6/8/10/14 逐档取链；VIP《晴天》128k/320k/FLAC/臻品母带四档全部 Range 206，文件头分别为 ID3 与 fLaC。
+- 接口风控（110001）时自动尝试邻近音质档，并继续过滤 RS01/RS02 试听片段；旧版 vkeys 接口降为兜底。
+- 数字 songId 转换改用 `c.y.qq.com` 搜索接口；`ws.suol.cc` 本轮 TLS 失败，不再作为唯一转换来源。
+- 新增免登录 vkey 变体（copws `req_1` + guid + loginflag=1）作为官方兜底。
+- 项目更名为 **拾光音源**，作者改为 **栀夏**；新增 MusicFree 插件与澜音 v3 插件。
 
 ### 春·清明 (2026-12-05)
 
@@ -157,7 +184,7 @@ A：脚本会把每个后端的失败原因按音质列在报错信息里。常�
 A：音源音质取值遵循洛雪官方自定义源文档的有效值范围，超出范围的自定义音质标记不属于标准行为。
 
 **Q：QQ VIP 歌曲提示「仅试听片段」？**
-A：椰子音源拒绝把 60 秒试听片段当正曲返回。在脚本头部 `@tx_cookie` 填写你的 QQ 音乐 Cookie 后，官方后端会按账号权限请求完整文件。
+A：拾光音源拒绝把 60 秒试听片段当正曲返回。在脚本头部 `@tx_cookie` 填写你的 QQ 音乐 Cookie 后，官方后端会按账号权限请求完整文件。
 
 **Q：网易云 VIP 歌曲只返回试听？**
 A：在脚本头部 `@wy_cookie` 填写你的网易 Cookie 后，脚本会按账号实际权限请求高音质；无权限时自动降级为普通音质。
@@ -173,6 +200,9 @@ A：用新版本脚本内容整体替换旧脚本并保存即可，头部配置�
 ## 🔗 相关链接
 
 - MF 移植参考：[Z 系列反编译插件](https://github.com/martin65536/z-music-plugins)、[Thomas MF](https://github.com/ThomasBy2025/musicfree)、[Domdkw MusicFree-migu](https://gitee.com/Domdkw/MusicFree-migu)、温·咪咕（图中 `wmg.js`）。
+- QQ 取链参考：[copws/qq-music-api](https://github.com/copws/qq-music-api)、[博客园 QQ音乐API](https://www.cnblogs.com/yueyongsheng/p/12574940.html)、[落月 API](https://api.vkeys.cn/)。
+- MusicFree 插件协议：https://musicfree.catcat.work/plugin/protocol.html
+- 澜音 v3 插件文档：https://ceru.docs.shiqianjiang.cn/guide/plugins/v3/manifest.html
 - 洛雪音乐官网：https://lxmusic.toside.cn/
 - 自定义源脚本说明（桌面版）：https://lxmusic.toside.cn/desktop/custom-source
 - 自定义源脚本说明（移动版）：https://lxmusic.toside.cn/mobile/custom-source
@@ -186,4 +216,4 @@ A：用新版本脚本内容整体替换旧脚本并保存即可，头部配置�
 
 ---
 
-椰子音源 —— 汇聚百川，只为每一首歌流畅抵达。
+拾光音源 —— 拾一束光，让每一首歌重新响起。

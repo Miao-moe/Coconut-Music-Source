@@ -1,0 +1,69 @@
+{
+  "manifest": {
+    "manifestVersion": 3,
+    "id": "io.github.miao-moe.shiguang-qq",
+    "name": "拾光·QQ音乐",
+    "version": "0.1.0",
+    "description": "拾光音源的澜音 v3 插件：QQ 音乐搜索、播放直链与歌词。",
+    "author": "栀夏",
+    "homepage": "https://github.com/Miao-moe/Coconut-Music-Source",
+    "dataSchemas": {
+      "config": 1,
+      "state": 1
+    },
+    "engines": {
+      "hostApi": "^3.0.0",
+      "logicRuntime": "ceru-js@1"
+    },
+    "entry": {
+      "logic": {
+        "activation": [
+          "onProvider:qq"
+        ],
+        "module": "logic.main"
+      }
+    },
+    "provides": {
+      "providers": [
+        {
+          "id": "qq",
+          "name": "拾光·QQ音乐",
+          "protocols": [
+            "music.search@1",
+            "music.resolve@1",
+            "music.lyrics@1"
+          ],
+          "qualities": [
+            "128k",
+            "320k",
+            "flac",
+            "flac24bit"
+          ],
+          "icon": {
+            "kind": "host",
+            "name": "platform.tx"
+          },
+          "connectionMode": "none"
+        }
+      ]
+    },
+    "uses": {
+      "permissions": [
+        {
+          "key": "qq-http",
+          "name": "network.request",
+          "reason": "按关键词搜索 QQ 音乐、解析播放直链并读取歌词"
+        }
+      ]
+    }
+  },
+  "config": {
+    "displayName": "拾光·QQ音乐",
+    "apiOrigin": "https://c.y.qq.com"
+  },
+  "entries": {
+    "logic.main": "src/index.ts"
+  },
+  "resources": {},
+  "output": "dist/plugin.js"
+}
