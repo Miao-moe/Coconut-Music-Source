@@ -3,7 +3,7 @@
  * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·谷雨版）
  * @version 春·谷雨
  * @author 栀夏
- * @homepage https://github.com/Miao-moe/Coconut-Music-Source
+ * @homepage https://github.com/Miao-moe/Lumen-Music-Source
  * @tx_cookie null
  * @wy_cookie null
  * @hyw_key null

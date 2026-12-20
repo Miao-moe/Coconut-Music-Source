@@ -2,7 +2,7 @@
 
 拾一束光，让每一首歌重新响起。
 
-> 本项目原名 **新星澜音乐源 (StellarWave Music Source)**，后改版为 **椰子音源**，现更名为 **拾光音源**；仓库 [Miao-moe/Coconut-Music-Source](https://github.com/Miao-moe/Coconut-Music-Source) 保持不变。原作者为 曦&無名&云汀（Miao-moe），在此致谢。
+> 本项目原名 **新星澜音乐源 (StellarWave Music Source)**，后改版为 **椰子音源**，现更名为 **拾光音源**；仓库同步更名为 [Miao-moe/Lumen-Music-Source](https://github.com/Miao-moe/Lumen-Music-Source)，旧地址会自动重定向。原作者为 曦&無名&云汀（Miao-moe），在此致谢。
 
 拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 插件与澜音 v3 插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
@@ -73,7 +73,7 @@
 - **方式二**：用命令行获取：
 
 ```bash
-curl -O https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/coconut.js
+curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/coconut.js
 ```
 
 注意：脚本必须完整复制（从开头 `/**` 注释块到最后一行 `console.log`），中间截断会导致初始化失败。
@@ -86,7 +86,7 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/coc
 
 | 插件 | 文件 | 安装方式 |
 | --- | --- | --- |
-| MusicFree | [`shiguang.mf.js`](./shiguang.mf.js) | 「插件管理」→ 右上角加号 → 从本地文件安装，或填网络地址 `https://raw.githubusercontent.com/Miao-moe/Coconut-Music-Source/main/shiguang.mf.js` |
+| MusicFree | [`shiguang.mf.js`](./shiguang.mf.js) | 「插件管理」→ 右上角加号 → 从本地文件安装，或填网络地址 `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/shiguang.mf.js` |
 | 澜音 v3 | [`shiguang.ceru.js`](./shiguang.ceru.js) | 「设置 → 插件管理 → 添加插件」选择本地文件（需支持 v3 插件的澜音桌面） |
 
 - MusicFree 插件支持按歌名/歌手搜索、`low / standard / high / super` 四档取链与歌词。
