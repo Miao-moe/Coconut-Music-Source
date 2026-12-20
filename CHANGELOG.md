@@ -1,6 +1,6 @@
 # 更新日志 (CHANGELOG)
 
-本文件记录拾光音源（原 椰子音源、及前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
+本文件记录拾光音源（前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
 
 ## 春·谷雨 (2026-12-20，拾光音源)
 
@@ -9,9 +9,9 @@
 - **数字 songId 转换**：改用 `c.y.qq.com/soso/fcgi-bin/client_search_cp` 搜索 songmid/media_mid；`ws.suol.cc` 本轮 TLS 握手失败（HTTP 000），MF·Z 降为队尾兜底。
 - **免登录 vkey**：依据 copws/qq-music-api 与 cnblogs 抓包，新增 `req_1` + guid + loginflag=1 变体；本网络仍返回空 purl，保留为免费歌曲兜底。
 - **更名与署名**：项目更名为「拾光音源」，作者改为「栀夏」，版本按节气顺延至春·谷雨；主脚本更名为 `lumen.js`，旧名 `coconut.js` 已移除。
-- **多端插件**：新增 `lumen.mf.js`（MusicFree，搜索/四档取链/歌词）、`lumen.ceru.js`（澜音 v3，search/resolve/lyrics）与 `lumen.qz.js`（QZMusic v2，搜索/取链/歌词/热搜）；澜音源码位于 `ceru-src/`，构建校验通过；旧名 `shiguang.*` 已移除。
+- **多端插件**：新增 `lumen.mf.js`（MusicFree，搜索/四档取链/歌词）、`lumen.ceru.js`（澜音 v3，search/resolve/lyrics）、`lumen.qz.js`（QZMusic v2，搜索/取链/歌词/热搜）与 `lumen.qing.json`（青听音乐节点配置）；澜音源码位于 `ceru-src/`，构建校验通过。
 
-## 春·清明 (2026-12-05，椰子音源)
+## 春·清明 (2026-12-05，拾光音源)
 
 - **Walnut 音质适配**：根据 `WalnutBai/lx-lxwalnut-music-mobile` 的 `Quality` 定义与 `QUALITY_RANK`，新增 `master / atmos_plus / atmos / hires` 请求档识别，统一映射到母带优先链；标准 LX 的 `flac24bit` 保留。
 - **QQ 数字 ID 修复**：移植 Z·QQ 的 `resolveSongBySongId` 搜索转换，纯数字 songId 可自动取得 songmid 和 strMediaMid；同时兼容 meta 嵌套、tx_ 前缀与 strMediaMid 缺省，vkeys 不再强行把 songmid 当 mediaMid。
@@ -19,7 +19,7 @@
 - **8 秒客户端窗口**：Walnut `withMainProcessTimeout` 默认 8 秒，脚本总预算由 9.5 秒降为 7 秒，避免直链已生成却被主流程提前取消。
 - **提高播放验证标准**：不再只验证 HEAD。使用客户端同款 Android User-Agent，QQ 免费/VIP/纯数字 ID 均通过 `GET Range: bytes=0-65535` 的 206 响应、文件头检查、ffprobe 解码与完整时长检查；Walnut 四个扩展档全部通过，五平台 Range 回归全部通过。
 
-## 春·春分 (2026-12-05，椰子音源)
+## 春·春分 (2026-12-05，拾光音源)
 
 - **全平台母带优先**：最高档统一按 Master → Hi-Res/臻品 → Lossless 尝试。新增 Thomas 网易 `wy_song_kw.php` 母带后端，网易官方与 Thomas 酷我/酷狗均支持 `jymaster / hires / lossless`；QQ 使用 vkeys 当前最高可用的臻品档位；咪咕保留已验证的 ZQ24。网易《海阔天空》超清母带实测 181,756,578 字节。
 - **拒绝虚标音质**：Thomas 对不支持的高级 level 可能静默返回 M500/M800 等 MP3，现在会识别并继续尝试下一档/后端，不再将有损音频冒充母带或无损。
@@ -27,7 +27,7 @@
 - **QQ 登录态**：官方 vkey 从 `@tx_cookie` 提取 uin 与 loginType，并同步到 param/loginUin/comm，避免 Cookie 已填写但请求仍使用空 uin。
 - **固定订阅地址**：主脚本改名为 `coconut.js`，后续节气升级不再修改文件名；本版为春分，下一版也继续使用该地址。
 
-## 春·惊蛰 (2026-12-05，椰子音源)
+## 春·惊蛰 (2026-12-05，拾光音源)
 
 - **新增 MF 转 LX 适配层**：静态移植 MusicFree 插件的 `getMediaSource` 逻辑为五个 LX 后端，不依赖 axios、不远程执行插件代码。新增 Z·QQ（`ws.suol.cc`）、Thomas·酷我/酷狗（`musicapi.haitangw.net`）、Domdkw 咪咕 PC（`app.c.vip.migu.cn`）与温·咪咕（`101.200.224.166/musicfree`）。
 - **真实播放验证**：在模拟 LX 宿主中注册脚本并走真实网络，五平台 320k 全部成功；网易、酷我、酷狗、咪咕 FLAC 均取得有效直链。对返回 URL 继续执行 HEAD，确认 HTTP 200、非 HTML/JSON 响应及实际文件大小；咪咕 24bit FLAC 实测 50,663,556 字节。
@@ -38,7 +38,7 @@
 - **缓存与试听修复**：签名播放 URL 的 LRU 缓存从 6 小时缩短至 15 分钟，避免二次播放使用过期链接；QQ RS 试听片段过滤应用于所有来源，覆盖 MF 跨平台换源。
 - **实测清理**：GD 音乐台当前仅支持网易；Meting 测试返回空响应；简云公共 key 返回密钥错误；Z·酷我路由 404；以上均未接入。OneMusic 为混淆插件，未远程执行或引入其代码。
 
-## 春·雨水 (2026-11-21，椰子音源)
+## 春·雨水 (2026-11-21，拾光音源)
 
 - **兜底链重写（废除竞速）**：移除「第一梯队前两个后端并发竞速（promiseAny）」调度，改为严格按实测可用性排序的顺序兜底。竞速会把最慢后端的超时叠加进每次取链、失败信息混杂，是源测试大面积「测试接口失败」的主因之一。
 - **实测重排后端**（沙箱三次实测，2026-11-21）：可用后端前置——酷我手机版/官方（128k~flac 直链）、ikun 酷我（flac 兜底实测成功）、网易云官方 EAPI（320k/flac24bit 实测 166ms）、gdstudio 网易（320k/flac 复测直链可用，升级为 ✅）、酷狗 v5 签名（status=1）；**需要填 API/Token 的后端（极数 @apizero_key、云萌阁 @yunmge_token、HYW @hyw_key、残像 @canxiang_token、晚风 @wanfeng_key）统一放到队尾**，不填写也不影响主力链路。
@@ -48,9 +48,9 @@
 - **下线后端清理（实测确认移除）**：念心系列（nxinxz，404）、晚风（nonebot.top，路由 404）、远梦 mmp（公告停服，新站 api.qzqi.com 接口形态未确认）、长青海棠（公告停止服务）、星海（zddyr.top，域名失联）、笒鬼鬼（Cloudflare 521）、ygking / HelloWorld / apibyte（无响应）、旧版 FishAPI 签名接口（/time 无响应）、酷我流媒体（175.27.166.236:8928 音质参数已变更，直链无法校验）。HYWmusic 内置卡密实测 401「卡密不存在」，改为 `@hyw_key` 用户填写；云萌阁内置 token 复测仍有效。
 - **来源展示顺序**调整为 网易 → 酷我 → QQ → 酷狗 → 咪咕（可用源优先）。脚本 1220 → 1095 行，五平台后端 34 → 23 个，全部为实测有响应或在队尾保留的受限接口。
 
-## 春·立春 (2026-11-21，椰子音源)
+## 春·立春 (2026-11-21，拾光音源)
 
-- 椰子音源首版：由新星澜音乐源 v0.0.14 改版更名而来（原作者 曦&無名&云汀，Miao-moe/Stellarwave-Music-Source，仓库已更名为 Miao-moe/Coconut-Music-Source）。版本号采用「季·节气」制：当前季为春，自二十四节气之首「立春」起；作者署名改为 椰椰（仅音源脚本内）。
+- 拾光音源首版：由新星澜音乐源 v0.0.14 改版更名而来（原作者 曦&無名&云汀，Miao-moe/Stellarwave-Music-Source）。版本号采用「季·节气」制：当前季为春，自二十四节气之首「立春」起；作者署名改为 栀夏（仅音源脚本内）。
 - 网易云修复（针对源测试「高音质恒为 128k」）：移除「无 Cookie 时强制请求 128k」的降级逻辑，改为按请求音质直取；免费歌曲无 Cookie 亦可获得 320k/flac，VIP 歌曲无权限时由官方后端抛错并走音质降级链。实测「一笑倾城」320k 直链文件 8.85MB，与元数据预期一致。
 - QQ 修复（针对源测试「无法匹配任何档位(大小: 0.92MB)」）：识别 vkeys 等后端返回的 RS01/RS02 试听片段直链（60 秒试听，文件名以 RS 开头），直接拒绝并继续兜底，不再把试听片段冒充正曲返回；QQ 官方 vkey 后端同样加入识别。VIP 歌曲在无 Cookie 时为诚实失败，配置 `@tx_cookie` 后按账号权限获取。
 - 酷狗修复（针对源测试「所有获取播放链接的方式均失败」）：新增「酷狗v5签名」后端并排入第一梯队——`gateway.kugou.com/v5/url`，参数按 key 排序拼接、`signature=md5("OIlwieks28dk2k092lksi2UIkp"+参数串+"OIlwieks28dk2k092lksi2UIkp")`、请求头 `KG-THash/KG-Rec/KG-RC/x-router`，实测免费歌曲返回 `fsandroid.tx.kugou.com` 直链（status=1），VIP 歌曲无登录态返回 status=2 诚实跳过；「酷狗官方」后端补齐随机 mid、`dfid=-`、`appid=1014`、`clientver=10000`、`ctype=51` 与 `kg_mid` Cookie，降低 30020 风控概率。

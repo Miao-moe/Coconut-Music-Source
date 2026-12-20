@@ -1,0 +1,74 @@
+{
+  "lines": [
+    {
+      "id": "tx",
+      "name": "拾光·QQ",
+      "enabled": true,
+      "searchApi": "txSearchMusic",
+      "detailApi": "txMusicDetail",
+      "levels": [
+        "standard",
+        "exhigh",
+        "lossless",
+        "sur",
+        "jymaster"
+      ]
+    },
+    {
+      "id": "wy",
+      "name": "拾光·网易",
+      "enabled": true,
+      "searchApi": "wySearchMusic",
+      "detailApi": "wyMusicDetail",
+      "levels": [
+        "standard",
+        "exhigh",
+        "lossless",
+        "hires",
+        "sky",
+        "jyeffect",
+        "jymaster"
+      ]
+    },
+    {
+      "id": "kw",
+      "name": "拾光·酷我",
+      "enabled": true,
+      "searchApi": "fetchSearchMusic",
+      "detailApi": "fetchMusicDetail",
+      "levels": [
+        "standard",
+        "exhigh",
+        "lossless",
+        "atmos",
+        "atmos_plus",
+        "master"
+      ]
+    },
+    {
+      "id": "kg",
+      "name": "拾光·酷狗",
+      "enabled": true,
+      "searchApi": "kgSearchMusic",
+      "detailApi": "kgMusicDetail",
+      "levels": [
+        "standard",
+        "exhigh",
+        "lossless",
+        "hires",
+        "atmos",
+        "clear"
+      ]
+    },
+    {
+      "id": "mg",
+      "name": "拾光·咪咕",
+      "enabled": true,
+      "searchApi": "mgSearchMusic",
+      "detailApi": "mgMusicDetail",
+      "levels": [
+        "standard"
+      ]
+    }
+  ]
+}

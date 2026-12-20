@@ -1,6 +1,6 @@
 exports.manifest = {
   manifestVersion: 3,
-  id: "io.github.miao-moe.shiguang-qq",
+  id: "io.github.miao-moe.lumen-qq",
   name: "拾光·QQ音乐",
   version: "0.1.0",
   description: "拾光音源的澜音 v3 插件：QQ 音乐搜索、播放直链与歌词。",
