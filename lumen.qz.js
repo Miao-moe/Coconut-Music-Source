@@ -1,6 +1,6 @@
 /**
  * @name 拾光·QQ音乐（QZMusic）
- * @version 0.1.0
+ * @version 春·谷雨
  * @author 栀夏
  * @description QZMusic v2 插件：QQ 音乐搜索、播放直链、歌词与热搜，取链复用拾光音源已验证的落月直链接口。
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
@@ -34,7 +34,7 @@ const quality = [
 const pluginInfo = {
   info: {
     id: SOURCE_ID,
-    name: '拾光·QQ音乐',
+    name: '拾光·QQ音乐（春·谷雨）',
     description: 'QQ 音乐搜索与播放，取链基于实测可用的落月直链接口。',
     version: '0.1.0',
   },
