@@ -1,6 +1,6 @@
 /**
- * @name 拾光·QQ音乐
- * @version 春·谷雨
+ * @name 拾光·QQ音乐（夏·立夏）
+ * @version 夏·立夏
  * @author 栀夏
  * @description MusicFree 插件：QQ 音乐搜索、播放直链与歌词，与拾光音源（lumen.js）共用同一套已实测的取链逻辑。
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
@@ -38,8 +38,8 @@ const artworkOf = (albumMid) =>
 
 
 module.exports = {
-  platform: '拾光·QQ音乐（春·谷雨）',
-  version: '0.1.0',
+  platform: '拾光·QQ音乐（夏·立夏）',
+  version: '0.2.0',
   author: '栀夏',
   description: 'QQ 音乐搜索与播放，取链基于实测可用的落月直链接口。',
   srcUrl: 'https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.mf.js',

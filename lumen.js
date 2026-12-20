@@ -1,7 +1,7 @@
 /**
  * @name 拾光音源
- * @description 聚合五平台与 MF 转 LX 上游的自定义音源（春·谷雨版）｜拾った光を、歌に還す。
- * @version 春·谷雨
+ * @description 聚合五平台与 MF 转 LX 上游的自定义音源（夏·立夏版）｜拾った光を、歌に還す。
+ * @version 夏·立夏
  * @author 栀夏
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
  * @tx_cookie null
@@ -13,6 +13,18 @@
  * @apizero_key null
  * @migu_wen_key null
  * @changelog
+ *   - 夏·立夏 单平台插件与订阅（2026-12-20）：
+ *     1) MusicFree 与 QZMusic 由「仅 QQ 单文件」拆分为五个单平台插件
+ *        （tx / wy / kw / kg / mg），每个插件自带搜索、取链与歌词，互不依赖；
+ *     2) MusicFree 新增订阅清单 mf/plugins.json，可一次导入五个平台；
+ *        QZMusic 对应 qz/ 目录下的五个插件；
+ *     3) 网易搜索改用 /api/v1/search/get（旧接口有验证码风控），
+ *        酷我、酷狗、咪咕补齐单平台搜索接口，QZ 侧全部自行搜索并返回；
+ *     4) 酷我 Thomas 的 jymaster/hires 会对部分歌曲静默降级为 M800 有损文件，
+ *        已按有损特征过滤并继续取 lossless；酷狗统一走 v5 签名直链与移动端兜底，
+ *        付费歌曲会返回明确提示而不是无响应；
+ *     5) 酷我歌词接口存在随机风控，失败时按歌名+歌手取网易云歌词兜底；
+ *     6) 插件版本字段升至 0.2.0，显示名统一为「夏·立夏」。
  *   - 春·谷雨 QQ 直链修复与多端插件（2026-12-20）：
  *     1) 新增「落月直链」QQ 后端（api.vkeys.cn/music/tencent/song/link），实测《晴天》
  *        VIP 四档均可播：128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、
@@ -554,7 +566,7 @@ const mfThomas = async (source, songId, quality) => {
 }
 
 // ==================== QQ 音乐后端池 ====================
-// 春·谷雨：落月直链前置（实测 VIP 四档可播），其后依次为官方 vkey、免登录 vkey、
+// 夏·立夏：落月直链前置（实测 VIP 四档可播），其后依次为官方 vkey、免登录 vkey、
 // 旧版 vkeys 接口、MF·Z 与 HYW。最高档使用 14（AI00 母带），16 是 AI 人声消音，禁用。
 const VKEYS_QUALITY = { '128k': '6', '320k': '8', flac: '11', flac24bit: '14' }
 const getTxLoginInfo = () => {
@@ -1486,7 +1498,7 @@ MUSIC_SOURCE.forEach((item) => {
 send(EVENT_NAMES.inited, { openDevTools: false, sources: musicSources })
 
 // 启动日志（同时写入环形缓冲，可用 __coconutLog.dump() 导出）
-Logger.info('INIT', '拾光音源 春·谷雨 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
+Logger.info('INIT', '拾光音源 夏·立夏 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
 Logger.info('INIT', '平台顺序: ' + MUSIC_SOURCE.join(' -> '))
 Logger.info('INIT', '后端数: ' + MUSIC_SOURCE.map(key => SOURCE_CONFIG[key].name + '=' + SOURCE_CONFIG[key].backends.length).join(' | '))
 Logger.info('INIT', '兜底策略: MF/LX 顺序兜底 + 路由冷却 ' + Math.round(BACKEND_COOLDOWN_MS / 60000) + ' 分钟 + 单后端 ' + BACKEND_TIMEOUT_MS + 'ms + 总预算 ' + REQUEST_BUDGET_MS + 'ms')

@@ -1,0 +1,30 @@
+{
+  "desc": "拾光音源 · 夏·立夏（单平台插件）",
+  "plugins": [
+    {
+      "name": "拾光·QQ音乐（夏·立夏）",
+      "url": "https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-tx.js",
+      "version": "0.2.0"
+    },
+    {
+      "name": "拾光·网易云音乐（夏·立夏）",
+      "url": "https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-wy.js",
+      "version": "0.2.0"
+    },
+    {
+      "name": "拾光·酷我音乐（夏·立夏）",
+      "url": "https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-kw.js",
+      "version": "0.2.0"
+    },
+    {
+      "name": "拾光·酷狗音乐（夏·立夏）",
+      "url": "https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-kg.js",
+      "version": "0.2.0"
+    },
+    {
+      "name": "拾光·咪咕音乐（夏·立夏）",
+      "url": "https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-mg.js",
+      "version": "0.2.0"
+    }
+  ]
+}

@@ -6,9 +6,9 @@
 
 > 本项目前身为 **新星澜音乐源 (StellarWave Music Source)**，现更名为 **拾光音源**；仓库同步更名为 [Miao-moe/Lumen-Music-Source](https://github.com/Miao-moe/Lumen-Music-Source)。原作者为 曦&無名&云汀（Miao-moe），在此致谢。
 
-拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 插件与澜音 v3 插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
+拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 与 QZMusic 的五个单平台插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
-版本号采用「季·节气」制：当前季为 **春**，当前版本为 **谷雨**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 已移除，请改用新地址订阅。
+版本号采用「季·节气」制：当前季为 **夏**，当前版本为 **立夏**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 已移除，请改用新地址订阅。
 
 ---
 
@@ -18,7 +18,7 @@
 - [支持平台与音质](#-支持平台与音质)
 - [安装与使用](#-安装与使用)
 - [获取音源脚本](#-获取音源脚本)
-- [多端插件](#-多端插件musicfree澜音qzmusic青听)
+- [多端插件](#-多端插件musicfreeqzmusic澜音青听)
 - [可选配置](#-可选配置)
 - [更新日志](#-更新日志)
 - [路线图](#-路线图)
@@ -32,7 +32,7 @@
 ## ✨ 特性
 
 - **QQ 直链修复**：新增落月直链接口（`api.vkeys.cn/music/tencent/song/link`），按 6/8/10/14 音质代码逐档取链。实测 VIP《晴天》128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、臻品母带 186,980,254 字节，Range 206 与文件头全部通过；风控（110001）时自动换邻近档，RS01/RS02 试听一律丢弃。
-- **多端插件**：除 LX 脚本外，另提供 MusicFree 插件 [`lumen.mf.js`](./lumen.mf.js)、澜音 v3 插件 [`lumen.ceru.js`](./lumen.ceru.js)、QZMusic 插件 [`lumen.qz.js`](./lumen.qz.js) 与青听配置 [`lumen.qing.json`](./lumen.qing.json)，前三者与主脚本共用同一套已验证的 QQ 取链逻辑。
+- **多端插件**：除 LX 脚本外，另提供 MusicFree 与 QZMusic 各五个单平台插件（`mf/`、`qz/` 目录），每个插件自带搜索、取链与歌词；MusicFree 另附订阅清单 [`mf/plugins.json`](./mf/plugins.json) 可一次导入五平台。澜音 v3 插件 [`lumen.ceru.js`](./lumen.ceru.js) 与青听配置 [`lumen.qing.json`](./lumen.qing.json) 继续提供，澜音插件目前仅 QQ。
 - **母带优先**：标准 LX 的 `flac24bit` 与 Walnut 的 `master / atmos_plus / atmos / hires` 均进入最高音质链，按 Master → Hi-Res/臻品 → FLAC 尝试；上游静默降级为 MP3 时不会冒充母带。
 - **QQ VIP 与 Walnut 修复**：支持纯数字 songId 自动转换 songmid/mediaMid（改用 `c.y.qq.com` 搜索接口，不依赖时好时坏的 `ws.suol.cc`）；官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
 - **MF 转 LX 上游**：静态移植 Z·QQ、Thomas·网易/酷我/酷狗、咪咕 PC、温·咪咕六个 MF 取链后端，统一转换为 LX 音质与 URL 格式。
@@ -83,23 +83,51 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 
 ---
 
-## 🧩 多端插件：MusicFree、澜音、QZMusic、青听
+## 🧩 多端插件：MusicFree、QZMusic、澜音、青听
 
-除 LX 自定义源外，本仓库同时提供三个 QQ 音乐插件与一份青听配置，取链逻辑与 `lumen.js` 的「落月直链」一致：
+### MusicFree（五个单平台插件 + 订阅）
 
-| 插件 | 文件 | 安装方式 |
+| 平台 | 文件 | 网络地址 |
 | --- | --- | --- |
-| MusicFree | [`lumen.mf.js`](./lumen.mf.js) | 「插件管理」→ 右上角加号 → 从本地文件安装，或填网络地址 `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.mf.js` |
-| 澜音 v3 | [`lumen.ceru.js`](./lumen.ceru.js) | 「设置 → 插件管理 → 添加插件」选择本地文件（需支持 v3 插件的澜音桌面） |
-| QZMusic | [`lumen.qz.js`](./lumen.qz.js) | QZ Music 插件管理导入该 JS，插件 ID 为 `lumen-qq` |
-| 青听音乐 | [`lumen.qing.json`](./lumen.qing.json) | 「我的 → 导入音源配置」粘贴 `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.qing.json`；其 MusicFree 运行时也可直接安装 `lumen.mf.js` |
+| QQ 音乐 | [`mf/lumen-tx.js`](./mf/lumen-tx.js) | `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-tx.js` |
+| 网易云音乐 | [`mf/lumen-wy.js`](./mf/lumen-wy.js) | `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-wy.js` |
+| 酷我音乐 | [`mf/lumen-kw.js`](./mf/lumen-kw.js) | `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-kw.js` |
+| 酷狗音乐 | [`mf/lumen-kg.js`](./mf/lumen-kg.js) | `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-kg.js` |
+| 咪咕音乐 | [`mf/lumen-mg.js`](./mf/lumen-mg.js) | `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/lumen-mg.js` |
 
-- MusicFree 插件支持按歌名/歌手搜索、`low / standard / high / super` 四档取链与歌词。
-- 澜音插件提供 `music.search@1`、`music.resolve@1`、`music.lyrics@1` 三个协议，音质档为 `128k / 320k / flac / flac24bit`。
-- QZMusic 插件按 v2 规范导出 `pluginInfo`，实现 `musicSearch.search`、`getUrl`、`getLyric` 与 `hotSearch.getList`，音质档为 `128k / 320k / flac / flac24bit`。
-- 青听的「导入音源配置」只接受节点清单，实际取链由青听内置函数完成；想使用落月直链，请在其 MusicFree 运行时安装 `lumen.mf.js`。
-- 澜音插件源码位于 [`ceru-src`](./ceru-src)，修改后执行 `npm install && npm run build`，再把 `dist/plugin.js` 复制为根目录的 `lumen.ceru.js`。
-- 以上插件与配置以 QQ 为主；网易、酷我、酷狗、咪咕请继续使用 `lumen.js` 或青听内置节点。
+订阅地址（「插件管理」→ 右上角 → 订阅 → 添加）：
+
+```text
+https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.json
+```
+
+- 每个插件只负责一个平台，自带搜索、`low / standard / high / super` 四档取链与歌词，安装后即可独立搜索。
+- 酷狗无登录态只能取到免费歌曲直链，付费/会员歌曲会明确提示「可能需要会员或已下架」。
+- QQ 插件继续使用落月直链，VIP 歌曲按音质档逐级回退。
+
+### QZMusic（五个单平台插件）
+
+| 平台 | 文件 | 插件 ID |
+| --- | --- | --- |
+| QQ 音乐 | [`qz/lumen-tx.js`](./qz/lumen-tx.js) | `lumen-tx` |
+| 网易云音乐 | [`qz/lumen-wy.js`](./qz/lumen-wy.js) | `lumen-wy` |
+| 酷我音乐 | [`qz/lumen-kw.js`](./qz/lumen-kw.js) | `lumen-kw` |
+| 酷狗音乐 | [`qz/lumen-kg.js`](./qz/lumen-kg.js) | `lumen-kg` |
+| 咪咕音乐 | [`qz/lumen-mg.js`](./qz/lumen-mg.js) | `lumen-mg` |
+
+- QZ 插件按 v2 规范导出 `pluginInfo`，各自实现 `musicSearch.search`、`getUrl`、`getLyric`，音质档为 `128k / 320k / flac / flac24bit`。
+- 网易、酷我、酷狗、咪咕不再依赖青听内置节点，安装对应插件后即可搜索与播放。
+
+### 其他客户端
+
+| 客户端 | 文件 | 安装方式 |
+| --- | --- | --- |
+| 澜音 v3 | [`lumen.ceru.js`](./lumen.ceru.js) | 「设置 → 插件管理 → 添加插件」选择本地文件（目前仅 QQ） |
+| 青听音乐 | [`lumen.qing.json`](./lumen.qing.json) | 「我的 → 导入音源配置」粘贴 `https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.qing.json` |
+| 旧版单文件（仅 QQ） | [`lumen.mf.js`](./lumen.mf.js)、[`lumen.qz.js`](./lumen.qz.js) | 兼容旧订阅，建议改用 `mf/`、`qz/` 下的分平台版本 |
+
+- 澜音插件提供 `music.search@1`、`music.resolve@1`、`music.lyrics@1` 三个协议，源码位于 [`ceru-src`](./ceru-src)，修改后执行 `npm install && npm run build`，再把 `dist/plugin.js` 复制为根目录的 `lumen.ceru.js`。
+- 青听的「导入音源配置」只接受节点清单，实际取链由青听内置函数完成；想使用落月直链，请在其 MusicFree 运行时安装 `mf/lumen-tx.js`。
 
 ---
 
@@ -123,6 +151,15 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 ---
 
 ## 📈 更新日志
+
+### 夏·立夏 (2026-12-20)
+
+- MusicFree 与 QZMusic 由「仅 QQ 单文件」拆分为五个单平台插件（`mf/`、`qz/` 下的 tx / wy / kw / kg / mg），每个插件自带搜索、取链与歌词。
+- MusicFree 新增订阅清单 `mf/plugins.json`，可一次导入五个平台；QZMusic 五个插件可分别导入。
+- 网易搜索改用 `/api/v1/search/get`，避开验证码风控；酷我、酷狗、咪咕补齐单平台搜索接口。
+- 酷我 Thomas 的 `jymaster / hires` 会对部分歌曲静默降级为 M800 有损文件，已按有损特征过滤并继续取 lossless；酷我歌词风控失败时按歌名+歌手取网易云歌词兜底。
+- 酷狗统一走 v5 签名直链与移动端兜底，无登录态时仅免费歌曲可播，付费歌曲返回明确提示。
+- 插件版本字段升至 `0.2.0`，显示名统一为「夏·立夏」。
 
 ### 春·谷雨 (2026-12-20)
 

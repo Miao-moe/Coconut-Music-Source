@@ -2,6 +2,16 @@
 
 本文件记录拾光音源（前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
 
+## 夏·立夏 (2026-12-20，拾光音源)
+
+- **单平台拆分**：MusicFree 与 QZMusic 不再共用「仅 QQ」单文件，改为五个单平台插件——`mf/lumen-tx.js`、`mf/lumen-wy.js`、`mf/lumen-kw.js`、`mf/lumen-kg.js`、`mf/lumen-mg.js` 与 `qz/` 下同名五个文件。每个插件自带搜索、取链与歌词，安装后独立可用。
+- **MusicFree 订阅**：新增 `mf/plugins.json`，按 MusicFree 订阅格式列出五个插件，可一次导入；五个插件版本字段统一为 `0.2.0`，显示名带「夏·立夏」。
+- **自建搜索**：网易改用 `music.163.com/api/v1/search/get`（旧接口触发验证码风控）；酷我继续使用 `search.kuwo.cn/r.s`；酷狗使用 `songsearch.kugou.com/song_search_v2`；咪咕使用 `search_all.do`。QZ 插件全部自行搜索并返回，不再依赖青听内置节点。
+- **酷我有损过滤**：Thomas 酷我 `jymaster / hires` 档对部分歌曲静默返回 M800 MP3，现按 `M500/M800/C2000...` 特征过滤并继续取 `lossless`；实测《晴天》128k/320k/FLAC 均 `Range 206`，FLAC 文件头 `fLaC`。
+- **酷狗直链**：统一走 v5 签名直链（内置纯 JS MD5，不依赖 crypto），失败时用 `m.kugou.com` 移动端接口兜底；无登录态仅免费歌曲可播，付费歌曲返回明确提示。
+- **歌词兜底**：酷我歌词接口存在随机风控（`音乐查询失败 / 301`），失败时按歌名+歌手取网易云歌词；酷狗歌词经 `krcs` + `lyrics.kugou.com` 下载并内置 Base64 解码。
+- **实测结果**：MusicFree 五个插件均通过搜索；QQ 128k/320k/FLAC/臻品母带、网易 320k/FLAC、酷我 128k/320k/FLAC、咪咕 PQ/ZQ24 全部 `Range 206` 且文件头正确；酷狗免费曲目 128k 通过。QZ 五个插件同样通过。
+
 ## 春·谷雨 (2026-12-20，拾光音源)
 
 - **QQ 直链修复**：新增落月直链后端 `GET https://api.vkeys.cn/music/tencent/song/link?mid=&quality=`，音质代码 6/8/10/13/14 逐档尝试。VIP《晴天》实测：128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、AI00 臻品母带 186,980,254 字节，全部 `Range: bytes=0-65535` 返回 206，文件头为 ID3 / fLaC。
