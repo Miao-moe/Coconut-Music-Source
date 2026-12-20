@@ -2,9 +2,9 @@
  * @name 拾光·QQ音乐
  * @version 0.1.0
  * @author 栀夏
- * @description MusicFree 插件：QQ 音乐搜索、播放直链与歌词，与拾光音源（coconut.js）共用同一套已实测的取链逻辑。
+ * @description MusicFree 插件：QQ 音乐搜索、播放直链与歌词，与拾光音源（lumen.js）共用同一套已实测的取链逻辑。
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
- * @srcUrl https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/shiguang.mf.js
+ * @srcUrl https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.mf.js
  */
 
 const axios = require('axios')
@@ -42,7 +42,7 @@ module.exports = {
   version: '0.1.0',
   author: '栀夏',
   description: 'QQ 音乐搜索与播放，取链基于实测可用的落月直链接口。',
-  srcUrl: 'https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/shiguang.mf.js',
+  srcUrl: 'https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen.mf.js',
   supportedSearchType: ['music', 'lyric'],
 
   async search(query, page, type) {

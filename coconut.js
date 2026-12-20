@@ -22,8 +22,8 @@
  *     3) 依据 copws/qq-music-api 与 cnblogs 抓包，新增免登录 vkey（req_1、guid、
  *        loginflag=1）变体，作为无 Cookie 时的官方兜底；
  *     4) 数字 songId 转换改用 c.y.qq.com 搜索接口，不再依赖时好时坏的 ws.suol.cc；
- *     5) 项目更名为拾光音源，作者栀夏；订阅脚本仍固定为 coconut.js。新增
- *        MusicFree 插件 shiguang.mf.js 与澜音 v3 插件 shiguang.ceru.js。
+ *     5) 项目更名为拾光音源，作者栀夏；主脚本更名为 lumen.js（旧名 coconut.js 保留同步副本，
+ *        老订阅仍可用）。新增 MusicFree 插件 lumen.mf.js 与澜音 v3 插件 lumen.ceru.js。
  *   - 春·清明 Walnut 移动端 QQ 播放适配（2026-12-05）：
  *     1) 根据 WalnutBai/lx-lxwalnut-music-mobile 源码，新增 master/atmos_plus/atmos/hires
  *        请求档识别并映射母带优先链；保留标准 LX flac24bit，未知档不再直接掉到 128k。
