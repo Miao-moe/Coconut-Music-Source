@@ -8,7 +8,7 @@
 
 拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 插件与澜音 v3 插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
-版本号采用「季·节气」制：当前季为 **春**，当前版本为 **谷雨**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 作为同步副本保留，老订阅不必立刻更换。
+版本号采用「季·节气」制：当前季为 **春**，当前版本为 **谷雨**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 已移除，请改用新地址订阅。
 
 ---
 
@@ -21,6 +21,7 @@
 - [MusicFree 与澜音插件](#-musicfree-与澜音插件)
 - [可选配置](#-可选配置)
 - [更新日志](#-更新日志)
+- [路线图](#-路线图)
 - [接口维护](#-接口维护)
 - [常见问题](#-常见问题)
 - [相关链接](#-相关链接)
@@ -95,7 +96,7 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 - 澜音插件提供 `music.search@1`、`music.resolve@1`、`music.lyrics@1` 三个协议，音质档为 `128k / 320k / flac / flac24bit`。
 - 澜音插件源码位于 [`ceru-src`](./ceru-src)，修改后执行 `npm install && npm run build`，再把 `dist/plugin.js` 复制为根目录的 `lumen.ceru.js`。
 - 两个插件当前只覆盖 QQ 音乐；网易、酷我、酷狗、咪咕请继续使用 `lumen.js`。
-- 旧文件名 `coconut.js`、`shiguang.mf.js`、`shiguang.ceru.js` 保留为同步副本，内容与 `lumen.*` 完全一致，方便老订阅平滑过渡。
+- 旧文件名 `coconut.js`、`shiguang.mf.js`、`shiguang.ceru.js` 已移除，请统一使用 `lumen.*`。
 
 ---
 
@@ -169,6 +170,13 @@ curl -O https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/lumen
 ### v0.0.14 (2026-11-08，原新星澜音乐源)
 
 见 [CHANGELOG.md](./CHANGELOG.md)。
+
+---
+
+## 🗺 路线图
+
+- **下一版「夏·立夏」：适配 [Baka V2 插件](https://github.com/Zencok/baka-plugin-dev/blob/main/SKILL.md)**。目标形态为单个 UTF-8 无 BOM 的 `.js`，首行 `// @baka-provider 2`，导出 `module.exports = { manifest, handlers }`，handler 统一使用 `(request, sdk)`；优先交付 QQ 音乐的搜索与解析能力，取链复用本仓库已验证的落月直链。
+- 后续计划：MusicFree、澜音、Baka 三端的平台覆盖逐步对齐，并继续沿用日系文案与节气版本号。
 
 ---
 

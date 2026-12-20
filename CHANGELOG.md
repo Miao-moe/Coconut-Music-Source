@@ -8,8 +8,8 @@
 - **风控与试听处理**：接口在账号风控时返回 110001，脚本自动换邻近档；代码 11 返回 `RS01*.flac` 试听片段，统一由 `isTxTrialUrl` 过滤，不冒充正曲。
 - **数字 songId 转换**：改用 `c.y.qq.com/soso/fcgi-bin/client_search_cp` 搜索 songmid/media_mid；`ws.suol.cc` 本轮 TLS 握手失败（HTTP 000），MF·Z 降为队尾兜底。
 - **免登录 vkey**：依据 copws/qq-music-api 与 cnblogs 抓包，新增 `req_1` + guid + loginflag=1 变体；本网络仍返回空 purl，保留为免费歌曲兜底。
-- **更名与署名**：项目更名为「拾光音源」，作者改为「栀夏」，版本按节气顺延至春·谷雨；主脚本更名为 `lumen.js`，旧名 `coconut.js` 保留同步副本。
-- **多端插件**：新增 `lumen.mf.js`（MusicFree，搜索/四档取链/歌词）与 `lumen.ceru.js`（澜音 v3，search/resolve/lyrics），源码位于 `ceru-src/`，构建校验通过；旧名 `shiguang.*` 保留同步副本。
+- **更名与署名**：项目更名为「拾光音源」，作者改为「栀夏」，版本按节气顺延至春·谷雨；主脚本更名为 `lumen.js`，旧名 `coconut.js` 已移除。
+- **多端插件**：新增 `lumen.mf.js`（MusicFree，搜索/四档取链/歌词）与 `lumen.ceru.js`（澜音 v3，search/resolve/lyrics），源码位于 `ceru-src/`，构建校验通过；旧名 `shiguang.*` 已移除。
 
 ## 春·清明 (2026-12-05，椰子音源)
 
