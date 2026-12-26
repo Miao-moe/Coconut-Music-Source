@@ -167,6 +167,8 @@ const KEY_VAULT = {
   miguDes: 'YURXWiUNHSEEDwo1e0dTWFdPWDwYUyAnKiMjLj0kERMGKVNc',  // 固定防爬 header: des
   miguWen: 'ZUQHXFhQQTJSE1VwU1VRVEdDV0dZQzVCVQlUUUEyUUQ=',       // 温·咪咕公共接口 key
   canxiang: 'MgQMQVkDFGYEQFQmAwYDAUIQV0VYRTUXAQpeVUs1AEMBcVYBUFQSFFVGVBZlEAEIDVcTYA==',
+  hewoyi: 'CwcWKiRTFgQTIyQxZwVjYUk4A001LDs/EVo=',
+  hewoyiSign: 'a0BQCg1QSmYDE1B0BlUHDkZHV0ddQGVDAFpdAxQyVxc=',
   miguAppToken: 'a0BdWFxQQmdRR1Z0AgICBhZOVEdYQGZNVlhYJEdjVUdWcAcCBHcXT1JHWUVkNVBZX1VGE1Y3UHYGAwZzFkNVQF9GZ0RTVFtVRWNWRlYBAHYAcBRGV0RbR2RHUlxaJ0VlVkJXBQR0BA8VQVZAXjFlR1MpXidEElJGVnABAAEHETBVRVpGYE1WWlpTQWBXQFZ0AQIEBRBAUkdaQGBAVlxfWEFiUk9WcwQGBAAVQlJGX0JlQFZYX1BBblJPVnkBAAEFEEZRRlxEY0BVXlVZNxYnNFV0AgACABBEUkdfRGBEVl5fVUJiUUZUdgZ0BgEWT1JAWTVnQFNfW1lGE1JEUQUECAZzF0JVTF9GZzJQW1lXRBVVM1BxdHYCBhFGVkxZRmVHJ1UtUkFkIEJQeAJ1AwVnMlYzXkxrRlUtVCNLYFlOI3MCAAQEZUBRR1kyEkRdLipQQhQiQyR4c3ECAg==', // 咪咕官方 listen-url v2.4 设备 token
   miguAversionid: 'FzJcWFRYSm5YRSR1cwIKdxVCWENUNWoyIVwtJTNnVkJccwsHCgEbNCJGVTAXQycvWlkxYllCJHFwcXNwYE9XMC9BakddKFQlShIlRyR0CwALAho3WTNVMRFCXVxVWEVlWEAhBnYAdgUaRyVDLTYRN1NVVVNKFiVGJ3UFdAsPFEFYNi9MEUxdLyglNxQkM115BAIKcBtPIERURmQxXFRaJ0tjWEFdAXYDCwRiQSBHVUVlNVxeVCAzY1lBXXELCQUBGjU=', // 咪咕官方 listen-url v2.4 aversionid
 }
@@ -189,6 +191,8 @@ const parseHeader = (str) => {
     { key: 'yunmge_token', regex: /\*\s*@yunmge_token\s+(.+)/ },
     { key: 'apizero_key', regex: /\*\s*@apizero_key\s+(.+)/ },
     { key: 'migu_wen_key', regex: /\*\s*@migu_wen_key\s+(.+)/ },
+    { key: 'hewoyi_key', regex: /\*\s*@hewoyi_key\s+(.+)/ },
+    { key: 'hewoyi_sign', regex: /\*\s*@hewoyi_sign\s+(.+)/ },
   ]
   for (const { key, regex } of pairs) {
     const match = regex.exec(source)
@@ -229,6 +233,12 @@ const MIGU_AVERSIONID = unlockKey(KEY_VAULT.miguAversionid)
 const HYW_CARD_KEY = config.hyw_key || ''
 const CANXIANG_TOKEN = config.canxiang_token || unlockKey(KEY_VAULT.canxiang)
 const HYW_API_BASE = 'http://103.79.184.97'
+
+// 合我意解析：酷狗与汽水分享链接解析，1 秒 1 次限频，仅作兜底。
+const HEWOYI_KEY = config.hewoyi_key || unlockKey(KEY_VAULT.hewoyi)
+const HEWOYI_SIGN = config.hewoyi_sign || unlockKey(KEY_VAULT.hewoyiSign)
+const HEWOYI_BASE = 'https://api.hewoyi.com/api'
+const HEWOYI_SIGN_HEADER = 'sign'
 
 // ==================== 日志输出系统 ====================
 // 控制台实时输出（桌面端开发者工具 / 移动端日志页可见），同时保留最近 300 条环形缓冲；
@@ -1050,6 +1060,10 @@ const KG_BACKENDS = [
     name: 'HYWmusic',
     fetch: async (songmid, quality) => getHywUrl('kg', songmid, quality),
   },
+  {
+    name: '合我意解析',
+    fetch: (songmid, quality, musicInfo) => hewoyiKg(songmid, quality, musicInfo),
+  },
 ]
 
 // ==================== 咪咕后端池 ====================
@@ -1422,6 +1436,32 @@ const qsOfficial = async (songmid, quality) => {
   throw contentError('汽水官方: ' + lastError)
 }
 
+const hewoyiParse = async (path, shareUrl) => {
+  const query = objToForm({ key: HEWOYI_KEY, url: shareUrl })
+  const headers = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
+  if (HEWOYI_SIGN) headers[HEWOYI_SIGN_HEADER] = HEWOYI_SIGN
+  const res = await httpFetch(HEWOYI_BASE + '/' + path + '?' + query, {
+    method: 'GET', timeout: 5000, headers,
+  })
+  const d = res.body
+  const data = d && d.data
+  const url = typeof data === 'string' ? data : (data && (data.download_url || data.play_url || data.url))
+  if (d && Number(d.code) === 200 && url) return normalizeUrl(url)
+  throw contentError('合我意: ' + ((d && (d.msg || d.message)) || '无可用直链'))
+}
+
+const hewoyiKg = async (songmid, quality, musicInfo = {}) => {
+  const hash = String(songmid || musicInfo.hash || '').trim()
+  if (!hash) throw contentError('合我意酷狗: 缺少 hash')
+  return hewoyiParse('kugou/get', 'https://www.kugou.com/mixsong/' + hash + '.html')
+}
+
+const hewoyiQs = async (songmid) => {
+  const trackId = String(songmid || '').replace(/^qs_/, '').trim()
+  if (!trackId) throw contentError('合我意汽水: 缺少 track_id')
+  return hewoyiParse('musicqs/get', 'https://music.douyin.com/track/' + trackId)
+}
+
 const QS_BACKENDS = [
   { name: '汽水官方', fetch: qsOfficial },
   {
@@ -1434,6 +1474,7 @@ const QS_BACKENDS = [
       return cxFetch('qsmusic2', { id: trackId, br })
     },
   },
+  { name: '合我意解析', fetch: (songmid, quality) => hewoyiQs(songmid, quality) },
 ]
 
 // ==================== 统一音源注册表 ====================
