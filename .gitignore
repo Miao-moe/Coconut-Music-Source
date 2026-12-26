@@ -32,3 +32,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# 本地任务记录（不上传）
+任务记录.md

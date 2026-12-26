@@ -4,7 +4,7 @@
 
 ## 夏·小满 (2026-12-27，拾光音源)
 
-- **残像 API 接入**：新增 `https://api.cxzja.cn/api/<sign>?token=&id=&br=` 后端。QQ（`qqmusic`）支持 `128/320/flac/m4a/hires/master/atmos/atmos2.0`，酷我（`kwmusic`）支持 `128/320/flac`，汽水（`qsmusic2`）支持 `auto/medium/higher/highest/lossless/hi_res`。用户提供 token 以「XOR(`StellarWave@2026#vault`) + Base64」存入 `KEY_VAULT.canxiang`，运行时 `unlockKey` 还原，**加密不影响请求返回**；`@canxiang_token` 仍可覆盖。实测 QQ《晴天》`flac` 与 `master`、酷我 228908 `320`、汽水 `highest` 均 Range 206。
+- **残像 API 接入**：新增 `https://api.cxzja.cn/api/<sign>?token=&id=&br=` 后端。QQ（`qqmusic`）支持 `128/320/flac/m4a/hires/master/atmos/atmos2.0`，酷我（`kwmusic`）支持 `128/320/flac`，汽水（`qsmusic2`）支持 `auto/medium/higher/highest/lossless/hi_res`。**仓库不内置任何用户密钥**，残像 token 仅在本地通过 `@canxiang_token` 填写，未填写时残像后端自动跳过，不影响其他后端。实测 QQ《晴天》`flac` 与 `master`、酷我 228908 `320`、汽水 `highest` 均 Range 206。
 - **新增汽水音乐平台（qs）**：官方 `beta-luna.douyin.com/luna/h5/seo_track?track_id=`（备用 `api.qishui.com`）返回 `track_player.video_model.video_list`，含 medium/higher/highest 明文 AAC；128k 选 `higher`、320k 选 `highest`，高音质由残像 `qsmusic2` 兜底。实测 128k/320k 文件头 `ftyp M4A`、flac 为 `fLaC`，均 Range 206。
 - **QQ 官方 vkey 文件名变体**：参考杰翔音乐源 v2.4.8「QQ越权」，filename 由单一 mediaMid 扩展为 `mediaMid` / `songmid+songmid` / `songmid` 三种形态依次尝试。
 - **未接入项**：残像网易仅回 `music.163.com/song/media/outer/url` 跳转（Range 得 HTML）、酷狗回 400、咪咕对 copyrightId 回 404；`adad23u.appinstall.life` 有 Joken JS 挑战未取到源码；墨澜音乐源自校验 + 远程 verify，未提取明文后端。

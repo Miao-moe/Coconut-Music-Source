@@ -14,6 +14,8 @@
  * @migu_wen_key null
  * @changelog
  *   - 夏·小满 残像 API、汽水音乐与 QQ 文件名变体（2026-12-27）：
+ *     0) 隐私修订：不内置任何用户密钥，残像 token 只在本地通过 @canxiang_token 填写；
+ *        未填写时残像后端自动跳过，不影响其他后端；任务记录.md 仅保留本地，不入库；
  *     1) 接入残像 API（api.cxzja.cn）：QQ 支持 128/320/flac/hires/master/atmos，
  *        酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res；
  *        用户 token 以「XOR + Base64」存入 KEY_VAULT.canxiang，请求时 unlockKey 还原，
@@ -168,7 +170,7 @@ const KEY_VAULT = {
   miguYnx: 'GhgKGgkYHSI=',                                      // 固定防爬 header: ynx
   miguDes: 'YURXWiUNHSEEDwo1e0dTWFdPWDwYUyAnKiMjLj0kERMGKVNc',  // 固定防爬 header: des
   miguWen: 'ZUQHXFhQQTJSE1VwU1VRVEdDV0dZQzVCVQlUUUEyUUQ=',       // 温·咪咕公共接口 key
-  canxiang: 'MgQMQV9ZFzFUEAZ2VwRRBxNFVhcPQWRAVVgOBxBmA0cBcwRWAQJHFFBACU1nTAZcDgUXZg==', // 残像 API（api.cxzja.cn）用户 token
+  canxiang: '',                                                // 残像 API（api.cxzja.cn）：不内置任何 token，仅由 @canxiang_token 填写
   miguAppToken: 'a0BdWFxQQmdRR1Z0AgICBhZOVEdYQGZNVlhYJEdjVUdWcAcCBHcXT1JHWUVkNVBZX1VGE1Y3UHYGAwZzFkNVQF9GZ0RTVFtVRWNWRlYBAHYAcBRGV0RbR2RHUlxaJ0VlVkJXBQR0BA8VQVZAXjFlR1MpXidEElJGVnABAAEHETBVRVpGYE1WWlpTQWBXQFZ0AQIEBRBAUkdaQGBAVlxfWEFiUk9WcwQGBAAVQlJGX0JlQFZYX1BBblJPVnkBAAEFEEZRRlxEY0BVXlVZNxYnNFV0AgACABBEUkdfRGBEVl5fVUJiUUZUdgZ0BgEWT1JAWTVnQFNfW1lGE1JEUQUECAZzF0JVTF9GZzJQW1lXRBVVM1BxdHYCBhFGVkxZRmVHJ1UtUkFkIEJQeAJ1AwVnMlYzXkxrRlUtVCNLYFlOI3MCAAQEZUBRR1kyEkRdLipQQhQiQyR4c3ECAg==', // 咪咕官方 listen-url v2.4 设备 token
   miguAversionid: 'FzJcWFRYSm5YRSR1cwIKdxVCWENUNWoyIVwtJTNnVkJccwsHCgEbNCJGVTAXQycvWlkxYllCJHFwcXNwYE9XMC9BakddKFQlShIlRyR0CwALAho3WTNVMRFCXVxVWEVlWEAhBnYAdgUaRyVDLTYRN1NVVVNKFiVGJ3UFdAsPFEFYNi9MEUxdLyglNxQkM115BAIKcBtPIERURmQxXFRaJ0tjWEFdAXYDCwRiQSBHVUVlNVxeVCAzY1lBXXELCQUBGjU=', // 咪咕官方 listen-url v2.4 aversionid
 }
@@ -1343,8 +1345,8 @@ const MG_BACKENDS = [
 ]
 
 // ==================== 残像 API（api.cxzja.cn） ====================
-// 夏·小满新增。用户 token 默认加密存放于 KEY_VAULT.canxiang，可用 @canxiang_token 覆盖；
-// 加密只影响存储，请求时由 unlockKey 还原后原样携带，不影响接口返回。
+// 夏·小满新增。残像 token 不写入仓库，仅在本地通过 @canxiang_token 填写；
+// 未填写时该后端抛出内容错误并自动跳过，不影响其他后端。
 // 实测（2026-12-27）：QQ《晴天》flac/master 均 Range 206（fLaC）；酷我 228908 br=320 为 206（ID3）。
 // 残像网易只回 163 外链跳转、酷狗对测试 hash 回 400、咪咕对 copyrightId 回 404，故不接入这三端。
 const CX_API_BASE = 'https://api.cxzja.cn/api'

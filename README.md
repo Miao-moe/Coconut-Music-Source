@@ -146,7 +146,7 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 | `@yunmge_token` | 云萌阁 API token，填写后优先使用；不填使用内置加密默认值 |
 | `@apizero_key` | 极数本源 API key，选填，仅填写后启用 |
 | `@migu_wen_key` | 温·咪咕公共接口 key，选填；不填使用插件公共默认值 |
-| `@canxiang_token` | 残像 API（`api.cxzja.cn`）token，选填；不填使用内置加密默认值，覆盖 QQ / 酷我 / 汽水后端 |
+| `@canxiang_token` | 残像 API（`api.cxzja.cn`）token，**需自行填写**，仓库不内置任何用户密钥；覆盖 QQ / 酷我 / 汽水后端，不填则自动跳过残像后端 |
 
 咪咕官方接口（listen-url v2.4/v2.2 设备 token）与自建咪咕 H5 v2.4 接口（地址、token、防爬 headers）均为维护者固定配置，已内置并加密存储，不需要用户填写。
 
