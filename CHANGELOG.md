@@ -9,6 +9,8 @@
 - **QQ 官方 vkey 文件名变体**：参考杰翔音乐源 v2.4.8「QQ越权」，filename 由单一 mediaMid 扩展为 `mediaMid` / `songmid+songmid` / `songmid` 三种形态依次尝试。
 - **未接入项**：残像网易仅回 `music.163.com/song/media/outer/url` 跳转（Range 得 HTML）、酷狗回 400、咪咕对 copyrightId 回 404；`adad23u.appinstall.life` 有 Joken JS 挑战未取到源码；墨澜音乐源自校验 + 远程 verify，未提取明文后端。
 - **失效告警**：Thomas 网易 `musicapi.haitangw.net/music/wy_song_kw.php` 已 404 下线（kw/kg 路径仍可用）；oiapi、toubiec、lerd、yaohud、chksz、zrcdy、zddyr 等杰翔系网易后端在本沙箱全部不可用；网易官方 `player/url` 返回 `url:null code 404`。网易链路需真机复测。
+- **酷狗修复**：Thomas 酷狗 `kg_song_kw.php` 现可跨平台换源，VIP 曲实测 `standard` 4.12 MB、`exhigh` 10.29 MB、`lossless` 52.83 MB（`fLaC` 头）均 Range 206。`lumen.js` 与 `mf/`、`qz/` 的酷狗插件均改为 Thomas 优先，失败再走 v5 签名 / 移动端；`super` / `flac` 取不到无损时回退 320k 并如实标注音质。
+- **合我意解析接入**：新增 `api.hewoyi.com` 后端。签名按 `X-Api-Sign = HMAC-SHA256(secret, "key=<apiKey>&timestamp=<秒级时间戳>")` 生成，配合 `X-Api-Key`、`X-Api-Timestamp` 三个请求头；`lumen.js` 内置纯 JS SHA-256 / HMAC 实现，不依赖宿主 crypto。汽水解析实测可用（`https://www.douyin.com/qishui/song/<track_id>` → `code 200` + `audio_url`），仅作 128k 兜底；酷狗解析接口当前返回「解析失败」，已保留待恢复。配置项 `@hewoyi_key` / `@hewoyi_sign` 可覆盖。
 - **GZ_Music 分析**：3.1.2 APK 使用自研 `em.register` 插件体系；QQ 走 `u.y.qq.com/cgi-bin/musicu.fcg` + `GetVkey/UrlGetVkey/CgiGetDownUrl`，酷狗走 `gateway.kugou.com`（签名常量含 `OIlwieks28dk2k092lksi2UIkp` 与 `...20489` 变体），与 LX 自定义源不同体系。
 - **LX-X 跟进**：baiji6 下游已接入汽水（qs）搜索/播放/逐字歌词与 CENC 解密，音质类型为 `128k | 320k | flac | hires | atmos | atmos_plus | master`，本脚本均已映射。
 

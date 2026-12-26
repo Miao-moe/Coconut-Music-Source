@@ -147,6 +147,8 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 | `@apizero_key` | 极数本源 API key，选填，仅填写后启用 |
 | `@migu_wen_key` | 温·咪咕公共接口 key，选填；不填使用插件公共默认值 |
 | `@canxiang_token` | 残像 API（`api.cxzja.cn`）token（选填），影响 QQ / 酷我 / 汽水后端 |
+| `@hewoyi_key` | 合我意解析 API Key（选填），汽水 128k 兜底 / 酷狗解析 |
+| `@hewoyi_sign` | 合我意解析 Secret（选填），用于生成 `X-Api-Sign` 请求头 |
 
 咪咕官方接口（listen-url v2.4/v2.2 设备 token）与自建咪咕 H5 v2.4 接口（地址、token、防爬 headers）均为维护者固定配置，已内置并加密存储，不需要用户填写。
 
@@ -264,6 +266,7 @@ A：用新版本脚本内容整体替换旧脚本并保存即可，头部配置�
 ## 🔗 相关链接
 
 - MF 移植参考：[Z 系列反编译插件](https://github.com/martin65536/z-music-plugins)、[Thomas MF](https://github.com/ThomasBy2025/musicfree)、[Domdkw MusicFree-migu](https://gitee.com/Domdkw/MusicFree-migu)、温·咪咕（图中 `wmg.js`）。
+- 合我意解析 API：[注册地址](https://api.hewoyi.com/user/register?cps=JICxg4yr)（注册即走此推广链接）、[接口文档](https://api.hewoyi.com/doc/45)。
 - QQ 取链参考：[copws/qq-music-api](https://github.com/copws/qq-music-api)、[博客园 QQ音乐API](https://www.cnblogs.com/yueyongsheng/p/12574940.html)、[落月 API](https://api.vkeys.cn/)。
 - MusicFree 插件协议：https://musicfree.catcat.work/plugin/protocol.html
 - 澜音 v3 插件文档：https://ceru.docs.shiqianjiang.cn/guide/plugins/v3/manifest.html

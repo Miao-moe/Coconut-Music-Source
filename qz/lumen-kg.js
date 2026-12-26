@@ -304,6 +304,18 @@ async function kgV5Url(hash, albumId, albumAudioId, qualityId) {
   return ''
 }
 
+// Thomas 酷狗接口会跨平台换源，VIP 曲也能取到 320k / FLAC 直链，优先使用。
+const THOMAS_LEVEL = { '128k': ['standard'], '320k': ['exhigh'], flac: ['lossless'], flac24bit: ['lossless'] }
+
+async function thomasKgUrl(hash, level) {
+  const data = await requestJson(
+    'https://musicapi.haitangw.net/music/kg_song_kw.php?' + toQuery({ id: hash, type: 'json', level }),
+  )
+  const url = data && data.data && data.data.url
+  if (Number(data && data.code) !== 200 || !url || url === 'None') return ''
+  return url
+}
+
 async function kgMobileUrl(hash) {
   const data = await requestJson('https://m.kugou.com/app/i/getSongInfo.php?' + toQuery({ cmd: 'playInfo', hash }), {
     headers: { 'User-Agent': KG_MOBILE_UA, Referer: 'https://m.kugou.com/' },
@@ -314,6 +326,16 @@ async function kgMobileUrl(hash) {
 
 async function getPlayUrl(songId, qualityId) {
   const id = parseId(songId)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const level of THOMAS_LEVEL[qualityId] || THOMAS_LEVEL['128k']) {
+      try {
+        const url = await thomasKgUrl(id.fileHash, level)
+        if (url) return url.replace(/^http:\/\//, 'https://')
+      } catch (e) {
+        // 接口偶发超时，重试一轮后落入签名直链
+      }
+    }
+  }
   const candidates = []
   if (qualityId === 'flac24bit' && id.resHash) candidates.push({ hash: id.resHash, quality: 'flac24bit' })
   if ((qualityId === 'flac' || qualityId === 'flac24bit') && id.sqHash) {
@@ -325,6 +347,14 @@ async function getPlayUrl(songId, qualityId) {
   for (const candidate of candidates) {
     const url = await kgV5Url(candidate.hash, id.albumId, id.albumAudioId, candidate.quality)
     if (url) return url.replace(/^http:\/\//, 'https://')
+  }
+  if (qualityId === 'flac' || qualityId === 'flac24bit') {
+    try {
+      const url = await thomasKgUrl(id.fileHash, 'exhigh')
+      if (url) return url.replace(/^http:\/\//, 'https://')
+    } catch (e) {
+      // 继续移动端兜底
+    }
   }
   const fallback = await kgMobileUrl(id.fileHash)
   if (fallback) return fallback.replace(/^http:\/\//, 'https://')

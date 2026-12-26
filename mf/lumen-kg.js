@@ -212,6 +212,35 @@ const kgV5Url = async (hash, albumId, albumAudioId, quality) => {
   return ''
 }
 
+// Thomas 酷狗接口会跨平台换源，VIP 曲也能取到 320k / FLAC 直链，优先使用。
+const THOMAS_LEVEL = {
+  low: ['standard'],
+  standard: ['standard'],
+  high: ['exhigh'],
+  super: ['lossless'],
+}
+
+const thomasKgUrl = async (hash, level) => {
+  let lastError = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await axios.get('https://musicapi.haitangw.net/music/kg_song_kw.php', {
+        params: { id: hash, type: 'json', level },
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        timeout: 8000,
+      })
+      const body = res.data || {}
+      const url = body.data && body.data.url
+      if (Number(body.code) === 200 && url && url !== 'None') return url
+      return ''
+    } catch (e) {
+      lastError = e
+    }
+  }
+  if (lastError) throw lastError
+  return ''
+}
+
 const kgMobileUrl = async (hash) => {
   const res = await axios.get('https://m.kugou.com/app/i/getSongInfo.php', {
     params: { cmd: 'playInfo', hash },
@@ -266,6 +295,21 @@ module.exports = {
   },
 
   async getMediaSource(musicItem, quality) {
+    for (const level of THOMAS_LEVEL[quality] || THOMAS_LEVEL.standard) {
+      try {
+        const url = await thomasKgUrl(musicItem.id, level)
+        if (url) {
+          return {
+            url: url.replace(/^http:\/\//, 'https://'),
+            quality,
+            maxAge: 900,
+            headers: { 'User-Agent': USER_AGENT },
+          }
+        }
+      } catch (e) {
+        // 落入签名直链
+      }
+    }
     const candidates = []
     if (quality === 'super') {
       if (musicItem.sqHash) candidates.push({ hash: musicItem.sqHash, quality: 'super' })
@@ -284,6 +328,19 @@ module.exports = {
           headers: { 'User-Agent': USER_AGENT },
         }
       }
+    }
+    try {
+      const url = await thomasKgUrl(musicItem.id, 'exhigh')
+      if (url) {
+        return {
+          url: url.replace(/^http:\/\//, 'https://'),
+          quality: 'high',
+          maxAge: 900,
+          headers: { 'User-Agent': USER_AGENT },
+        }
+      }
+    } catch (e) {
+      // 继续移动端兜底
     }
     const fallback = await kgMobileUrl(musicItem.id)
     if (fallback) {

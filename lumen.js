@@ -12,6 +12,8 @@
  * @yunmge_token null
  * @apizero_key null
  * @migu_wen_key null
+ * @hewoyi_key null
+ * @hewoyi_sign null
  * @changelog
  *   - 夏·小满 残像 API、汽水音乐与 QQ 文件名变体（2026-12-27）：
  *     1) 接入残像 API（api.cxzja.cn）：QQ 支持 128/320/flac/hires/master/atmos，
@@ -22,7 +24,10 @@
  *     3) QQ 官方 vkey 参考杰翔「越权」策略，filename 增加 songmid 双写/单写变体；
  *     4) 残像网易（仅 163 外链跳转）、酷狗（400）、咪咕（404）本轮实测不可用，未接入；
  *     5) GZ_Music APK 为自研 EM 插件体系（QQ 走官方 musicu、酷狗走 gateway.kugou.com），
- *        与 LX 自定义源不同体系，未移植。
+ *        与 LX 自定义源不同体系，未移植；
+ *     6) 酷狗修复：Thomas 酷狗换源可对 VIP 曲返回 320k/FLAC，MF/QZ 酷狗插件同步接入并优先使用；
+ *        新增合我意解析后端（汽水 128k 兜底、酷狗待接口恢复），签名按
+ *        X-Api-Sign = HMAC-SHA256(secret, "key=KEY&timestamp=TS") 生成。
  *   - 夏·立夏 单平台插件与订阅（2026-12-20）：
  *     1) MusicFree 与 QZMusic 由「仅 QQ 单文件」拆分为五个单平台插件
  *        （tx / wy / kw / kg / mg），每个插件自带搜索、取链与歌词，互不依赖；
@@ -238,7 +243,85 @@ const HYW_API_BASE = 'http://103.79.184.97'
 const HEWOYI_KEY = config.hewoyi_key || unlockKey(KEY_VAULT.hewoyi)
 const HEWOYI_SIGN = config.hewoyi_sign || unlockKey(KEY_VAULT.hewoyiSign)
 const HEWOYI_BASE = 'https://api.hewoyi.com/api'
-const HEWOYI_SIGN_HEADER = 'sign'
+
+// 合我意签名：X-Api-Sign = HMAC-SHA256(secret, "key=<apiKey>&timestamp=<秒级时间戳>")
+const sha256Hex = (bytes) => {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n))
+  const data = bytes.slice()
+  const bitLen = bytes.length * 8
+  data.push(0x80)
+  while (data.length % 64 !== 56) data.push(0)
+  data.push(0, 0, 0, 0, (bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff, (bitLen >>> 8) & 0xff, bitLen & 0xff)
+  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
+  const w = new Array(64)
+  for (let i = 0; i < data.length; i += 64) {
+    for (let j = 0; j < 16; j++) {
+      const p = i + j * 4
+      w[j] = ((data[p] << 24) | (data[p + 1] << 16) | (data[p + 2] << 8) | data[p + 3]) | 0
+    }
+    for (let j = 16; j < 64; j++) {
+      const s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3)
+      const s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10)
+      w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0
+    }
+    let [a, b, c, d, e, f, g, h] = H
+    for (let j = 0; j < 64; j++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+      const ch = (e & f) ^ (~e & g)
+      const t1 = (h + S1 + ch + K[j] + w[j]) | 0
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+      const maj = (a & b) ^ (a & c) ^ (b & c)
+      const t2 = (S0 + maj) | 0
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
+    }
+    H = [
+      (H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0,
+      (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0,
+    ]
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('')
+}
+
+const asciiBytes = (str) => {
+  const out = []
+  for (let i = 0; i < str.length; i++) out.push(str.charCodeAt(i) & 0xff)
+  return out
+}
+
+const hexBytes = (hex) => {
+  const out = []
+  for (let i = 0; i < hex.length; i += 2) out.push(parseInt(hex.substr(i, 2), 16))
+  return out
+}
+
+const hmacSha256Hex = (message, secret) => {
+  let key = asciiBytes(secret)
+  if (key.length > 64) key = hexBytes(sha256Hex(key))
+  while (key.length < 64) key.push(0)
+  const inner = sha256Hex(key.map((b) => b ^ 0x36).concat(asciiBytes(message)))
+  return sha256Hex(key.map((b) => b ^ 0x5c).concat(hexBytes(inner)))
+}
+
+const hewoyiHeaders = () => {
+  const timestamp = Math.floor(Date.now() / 1000)
+  return {
+    'X-Api-Key': HEWOYI_KEY,
+    'X-Api-Timestamp': String(timestamp),
+    'X-Api-Sign': hmacSha256Hex('key=' + HEWOYI_KEY + '&timestamp=' + timestamp, HEWOYI_SIGN),
+    'User-Agent': 'Mozilla/5.0',
+    Accept: 'application/json',
+  }
+}
 
 // ==================== 日志输出系统 ====================
 // 控制台实时输出（桌面端开发者工具 / 移动端日志页可见），同时保留最近 300 条环形缓冲；
@@ -1438,14 +1521,12 @@ const qsOfficial = async (songmid, quality) => {
 
 const hewoyiParse = async (path, shareUrl) => {
   const query = objToForm({ key: HEWOYI_KEY, url: shareUrl })
-  const headers = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
-  if (HEWOYI_SIGN) headers[HEWOYI_SIGN_HEADER] = HEWOYI_SIGN
   const res = await httpFetch(HEWOYI_BASE + '/' + path + '?' + query, {
-    method: 'GET', timeout: 5000, headers,
+    method: 'GET', timeout: 5000, headers: hewoyiHeaders(),
   })
   const d = res.body
   const data = d && d.data
-  const url = typeof data === 'string' ? data : (data && (data.download_url || data.play_url || data.url))
+  const url = typeof data === 'string' ? data : (data && (data.download_url || data.audio_url || data.play_url || data.url))
   if (d && Number(d.code) === 200 && url) return normalizeUrl(url)
   throw contentError('合我意: ' + ((d && (d.msg || d.message)) || '无可用直链'))
 }
@@ -1456,10 +1537,11 @@ const hewoyiKg = async (songmid, quality, musicInfo = {}) => {
   return hewoyiParse('kugou/get', 'https://www.kugou.com/mixsong/' + hash + '.html')
 }
 
-const hewoyiQs = async (songmid) => {
+const hewoyiQs = async (songmid, quality) => {
+  if (quality !== '128k') throw contentError('合我意汽水: 仅作 128k 兜底')
   const trackId = String(songmid || '').replace(/^qs_/, '').trim()
   if (!trackId) throw contentError('合我意汽水: 缺少 track_id')
-  return hewoyiParse('musicqs/get', 'https://music.douyin.com/track/' + trackId)
+  return hewoyiParse('musicqs/get', 'https://www.douyin.com/qishui/song/' + trackId)
 }
 
 const QS_BACKENDS = [
