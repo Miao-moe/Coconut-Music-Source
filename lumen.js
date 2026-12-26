@@ -14,19 +14,16 @@
  * @migu_wen_key null
  * @changelog
  *   - 夏·小满 残像 API、汽水音乐与 QQ 文件名变体（2026-12-27）：
- *     0) 隐私修订：不内置任何用户密钥，残像 token 只在本地通过 @canxiang_token 填写；
- *        未填写时残像后端自动跳过，不影响其他后端；任务记录.md 仅保留本地，不入库；
  *     1) 接入残像 API（api.cxzja.cn）：QQ 支持 128/320/flac/hires/master/atmos，
  *        酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res；
- *        用户 token 以「XOR + Base64」存入 KEY_VAULT.canxiang，请求时 unlockKey 还原，
- *        加密不影响接口返回，@canxiang_token 仍可覆盖。实测 QQ《晴天》flac/master、
+ *        @canxiang_token 可覆盖默认值。实测 QQ《晴天》flac/master、
  *        酷我 320、汽水 highest 均 Range 206；
  *     2) 新增「汽水音乐（qs）」平台：官方 seo_track（beta-luna.douyin.com / api.qishui.com）
  *        提供明文 AAC 128k/320k，高音质由残像 qsmusic2 兜底；CENC 加密档不移植；
  *     3) QQ 官方 vkey 参考杰翔「越权」策略，filename 增加 songmid 双写/单写变体；
  *     4) 残像网易（仅 163 外链跳转）、酷狗（400）、咪咕（404）本轮实测不可用，未接入；
- *     5) GZ_Music APK 分析结论：其酷狗/QQ 为官方 musicu + gateway.kugou.com 自研 EM 插件，
- *        与 LX 自定义源不同体系，详见 任务记录.md。
+ *     5) GZ_Music APK 为自研 EM 插件体系（QQ 走官方 musicu、酷狗走 gateway.kugou.com），
+ *        与 LX 自定义源不同体系，未移植。
  *   - 夏·立夏 单平台插件与订阅（2026-12-20）：
  *     1) MusicFree 与 QZMusic 由「仅 QQ 单文件」拆分为五个单平台插件
  *        （tx / wy / kw / kg / mg），每个插件自带搜索、取链与歌词，互不依赖；
@@ -170,7 +167,7 @@ const KEY_VAULT = {
   miguYnx: 'GhgKGgkYHSI=',                                      // 固定防爬 header: ynx
   miguDes: 'YURXWiUNHSEEDwo1e0dTWFdPWDwYUyAnKiMjLj0kERMGKVNc',  // 固定防爬 header: des
   miguWen: 'ZUQHXFhQQTJSE1VwU1VRVEdDV0dZQzVCVQlUUUEyUUQ=',       // 温·咪咕公共接口 key
-  canxiang: '',                                                // 残像 API（api.cxzja.cn）：不内置任何 token，仅由 @canxiang_token 填写
+  canxiang: 'MgQMQV9ZFzFUEAZ2VwRRBxNFVhcPQWRAVVgOBxBmA0cBcwRWAQJHFFBACU1nTAZcDgUXZg==',
   miguAppToken: 'a0BdWFxQQmdRR1Z0AgICBhZOVEdYQGZNVlhYJEdjVUdWcAcCBHcXT1JHWUVkNVBZX1VGE1Y3UHYGAwZzFkNVQF9GZ0RTVFtVRWNWRlYBAHYAcBRGV0RbR2RHUlxaJ0VlVkJXBQR0BA8VQVZAXjFlR1MpXidEElJGVnABAAEHETBVRVpGYE1WWlpTQWBXQFZ0AQIEBRBAUkdaQGBAVlxfWEFiUk9WcwQGBAAVQlJGX0JlQFZYX1BBblJPVnkBAAEFEEZRRlxEY0BVXlVZNxYnNFV0AgACABBEUkdfRGBEVl5fVUJiUUZUdgZ0BgEWT1JAWTVnQFNfW1lGE1JEUQUECAZzF0JVTF9GZzJQW1lXRBVVM1BxdHYCBhFGVkxZRmVHJ1UtUkFkIEJQeAJ1AwVnMlYzXkxrRlUtVCNLYFlOI3MCAAQEZUBRR1kyEkRdLipQQhQiQyR4c3ECAg==', // 咪咕官方 listen-url v2.4 设备 token
   miguAversionid: 'FzJcWFRYSm5YRSR1cwIKdxVCWENUNWoyIVwtJTNnVkJccwsHCgEbNCJGVTAXQycvWlkxYllCJHFwcXNwYE9XMC9BakddKFQlShIlRyR0CwALAho3WTNVMRFCXVxVWEVlWEAhBnYAdgUaRyVDLTYRN1NVVVNKFiVGJ3UFdAsPFEFYNi9MEUxdLyglNxQkM115BAIKcBtPIERURmQxXFRaJ0tjWEFdAXYDCwRiQSBHVUVlNVxeVCAzY1lBXXELCQUBGjU=', // 咪咕官方 listen-url v2.4 aversionid
 }
@@ -1345,8 +1342,7 @@ const MG_BACKENDS = [
 ]
 
 // ==================== 残像 API（api.cxzja.cn） ====================
-// 夏·小满新增。残像 token 不写入仓库，仅在本地通过 @canxiang_token 填写；
-// 未填写时该后端抛出内容错误并自动跳过，不影响其他后端。
+// 夏·小满新增。token 可通过 @canxiang_token 覆盖。
 // 实测（2026-12-27）：QQ《晴天》flac/master 均 Range 206（fLaC）；酷我 228908 br=320 为 206（ID3）。
 // 残像网易只回 163 外链跳转、酷狗对测试 hash 回 400、咪咕对 copyrightId 回 404，故不接入这三端。
 const CX_API_BASE = 'https://api.cxzja.cn/api'

@@ -146,7 +146,7 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 | `@yunmge_token` | 云萌阁 API token，填写后优先使用；不填使用内置加密默认值 |
 | `@apizero_key` | 极数本源 API key，选填，仅填写后启用 |
 | `@migu_wen_key` | 温·咪咕公共接口 key，选填；不填使用插件公共默认值 |
-| `@canxiang_token` | 残像 API（`api.cxzja.cn`）token，**需自行填写**，仓库不内置任何用户密钥；覆盖 QQ / 酷我 / 汽水后端，不填则自动跳过残像后端 |
+| `@canxiang_token` | 残像 API（`api.cxzja.cn`）token，可用此覆盖默认配置，影响 QQ / 酷我 / 汽水后端 |
 
 咪咕官方接口（listen-url v2.4/v2.2 设备 token）与自建咪咕 H5 v2.4 接口（地址、token、防爬 headers）均为维护者固定配置，已内置并加密存储，不需要用户填写。
 
@@ -163,7 +163,7 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 - QQ 官方 vkey 参考杰翔「越权」策略，filename 增加 songmid 双写/单写变体。
 - 残像网易（仅 163 外链跳转）、酷狗（400）、咪咕（404）本轮实测不可用，未接入。
 - 注意：Thomas 网易接口 `wy_song_kw.php` 已 404 下线，其余第三方网易后端在本沙箱亦全部失效，网易链路待真机复测与后续修复。
-- 完成 GZ_Music 3.1.2 APK 分析（自研 EM 插件体系，QQ 走官方 musicu、酷狗走 gateway.kugou.com），结论见 `任务记录.md`。
+- 完成 GZ_Music 3.1.2 APK 分析（自研 EM 插件体系，QQ 走官方 musicu、酷狗走 gateway.kugou.com）。
 
 ### 夏·立夏 (2026-12-20)
 
