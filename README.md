@@ -6,9 +6,9 @@
 
 > 本项目前身为 **新星澜音乐源 (StellarWave Music Source)**，现更名为 **拾光音源**；仓库同步更名为 [Miao-moe/Lumen-Music-Source](https://github.com/Miao-moe/Lumen-Music-Source)。原作者为 曦&無名&云汀（Miao-moe），在此致谢。
 
-拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕五大平台，并同时提供 MusicFree 与 QZMusic 的五个单平台插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
+拾光音源是专为洛雪音乐（LX Music）打造的自定义聚合音源，覆盖 QQ、网易、酷我、酷狗、咪咕、汽水六大平台，并同时提供 MusicFree 与 QZMusic 的五个单平台插件。春·惊蛰起新增从 MusicFree（MF）插件静态移植的 LX 上游，只保留取链逻辑，不依赖 axios，也不会远程执行插件代码。每个平台维护一条按实测可用性排序的后端兜底链，配合路由级失败冷却、4.5 秒单后端硬超时、7 秒总预算、15 分钟 LRU 缓存与逐级降音质；所有取链动作均有日志输出，可在控制台执行 __coconutLog.dump() 导出。
 
-版本号采用「季·节气」制：当前季为 **夏**，当前版本为 **立夏**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 已移除，请改用新地址订阅。
+版本号采用「季·节气」制：当前季为 **夏**，当前版本为 **小满**，首版为 **立春**（二十四节气之首），后续随维护按节气顺延。主脚本命名为 `lumen.js`，旧的 `coconut.js` 已移除，请改用新地址订阅。
 
 ---
 
@@ -33,6 +33,8 @@
 
 - **QQ 直链修复**：新增落月直链接口（`api.vkeys.cn/music/tencent/song/link`），按 6/8/10/14 音质代码逐档取链。实测 VIP《晴天》128k 4,317,292 字节、320k 10,792,943 字节、FLAC 55,397,039 字节、臻品母带 186,980,254 字节，Range 206 与文件头全部通过；风控（110001）时自动换邻近档，RS01/RS02 试听一律丢弃。
 - **多端插件**：除 LX 脚本外，另提供 MusicFree 与 QZMusic 各五个单平台插件（`mf/`、`qz/` 目录），每个插件自带搜索、取链与歌词；MusicFree 另附订阅清单 [`mf/plugins.json`](./mf/plugins.json) 可一次导入五平台。澜音 v3 插件 [`lumen.ceru.js`](./lumen.ceru.js) 与青听配置 [`lumen.qing.json`](./lumen.qing.json) 继续提供，澜音插件目前仅 QQ。
+- **残像 API 接入**：QQ（128/320/flac/hires/master/atmos）、酷我（128/320/flac）、汽水（higher/highest/lossless/hi_res）走 `api.cxzja.cn`，用户 token 加密存于 `KEY_VAULT`，`@canxiang_token` 可覆盖。
+- **汽水音乐**：新增 `qs` 平台，官方 `seo_track` 明文 AAC 128k/320k + 残像 `qsmusic2` 高音质兜底。
 - **母带优先**：标准 LX 的 `flac24bit` 与 Walnut 的 `master / atmos_plus / atmos / hires` 均进入最高音质链，按 Master → Hi-Res/臻品 → FLAC 尝试；上游静默降级为 MP3 时不会冒充母带。
 - **QQ VIP 与 Walnut 修复**：支持纯数字 songId 自动转换 songmid/mediaMid（改用 `c.y.qq.com` 搜索接口，不依赖时好时坏的 `ws.suol.cc`）；官方请求会从 `@tx_cookie` 提取匹配的 `uin/loginType`。
 - **MF 转 LX 上游**：静态移植 Z·QQ、Thomas·网易/酷我/酷狗、咪咕 PC、温·咪咕六个 MF 取链后端，统一转换为 LX 音质与 URL 格式。
@@ -57,6 +59,7 @@
 | 酷我音乐 (kw) | 128k, 320k, flac, flac24bit |
 | 酷狗音乐 (kg) | 128k, 320k, flac, flac24bit |
 | 咪咕音乐 (mg) | 128k, 320k, flac, flac24bit |
+| 汽水音乐 (qs) | 128k, 320k（官方明文 AAC）, flac, flac24bit（残像 qsmusic2） |
 
 标准洛雪使用 `128k / 320k / flac / flac24bit`；Walnut 移动端扩展的 `master / atmos_plus / atmos / hires` 也已适配，并统一进入母带优先链。高音质能否获取取决于歌曲版权与账号权限：无权限时自动降级为普通音质，不做任何会员绕过。
 
@@ -143,6 +146,7 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 | `@yunmge_token` | 云萌阁 API token，填写后优先使用；不填使用内置加密默认值 |
 | `@apizero_key` | 极数本源 API key，选填，仅填写后启用 |
 | `@migu_wen_key` | 温·咪咕公共接口 key，选填；不填使用插件公共默认值 |
+| `@canxiang_token` | 残像 API（`api.cxzja.cn`）token，选填；不填使用内置加密默认值，覆盖 QQ / 酷我 / 汽水后端 |
 
 咪咕官方接口（listen-url v2.4/v2.2 设备 token）与自建咪咕 H5 v2.4 接口（地址、token、防爬 headers）均为维护者固定配置，已内置并加密存储，不需要用户填写。
 
@@ -151,6 +155,15 @@ https://raw.githubusercontent.com/Miao-moe/Lumen-Music-Source/main/mf/plugins.js
 ---
 
 ## 📈 更新日志
+
+### 夏·小满 (2026-12-27)
+
+- 接入残像 API（`api.cxzja.cn`）：QQ 支持 128/320/flac/hires/master/atmos，酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res。用户 token 以「XOR + Base64」存入 `KEY_VAULT`，请求时还原后原样携带，不影响接口返回；`@canxiang_token` 可覆盖。
+- 新增「汽水音乐（qs）」平台：官方 `seo_track`（`beta-luna.douyin.com` / `api.qishui.com`）提供明文 AAC 128k/320k，高音质走残像 `qsmusic2`；实测 128k/320k 为 MP4/M4A、flac 为 fLaC，均 Range 206。
+- QQ 官方 vkey 参考杰翔「越权」策略，filename 增加 songmid 双写/单写变体。
+- 残像网易（仅 163 外链跳转）、酷狗（400）、咪咕（404）本轮实测不可用，未接入。
+- 注意：Thomas 网易接口 `wy_song_kw.php` 已 404 下线，其余第三方网易后端在本沙箱亦全部失效，网易链路待真机复测与后续修复。
+- 完成 GZ_Music 3.1.2 APK 分析（自研 EM 插件体系，QQ 走官方 musicu、酷狗走 gateway.kugou.com），结论见 `任务记录.md`。
 
 ### 夏·立夏 (2026-12-20)
 

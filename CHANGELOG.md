@@ -2,6 +2,16 @@
 
 本文件记录拾光音源（前身新星澜音乐源、星澜聚合音源）的版本历史。`README.md` 为长期项目介绍，不绑定具体版本；各版本改动以本文件为准。
 
+## 夏·小满 (2026-12-27，拾光音源)
+
+- **残像 API 接入**：新增 `https://api.cxzja.cn/api/<sign>?token=&id=&br=` 后端。QQ（`qqmusic`）支持 `128/320/flac/m4a/hires/master/atmos/atmos2.0`，酷我（`kwmusic`）支持 `128/320/flac`，汽水（`qsmusic2`）支持 `auto/medium/higher/highest/lossless/hi_res`。用户提供 token 以「XOR(`StellarWave@2026#vault`) + Base64」存入 `KEY_VAULT.canxiang`，运行时 `unlockKey` 还原，**加密不影响请求返回**；`@canxiang_token` 仍可覆盖。实测 QQ《晴天》`flac` 与 `master`、酷我 228908 `320`、汽水 `highest` 均 Range 206。
+- **新增汽水音乐平台（qs）**：官方 `beta-luna.douyin.com/luna/h5/seo_track?track_id=`（备用 `api.qishui.com`）返回 `track_player.video_model.video_list`，含 medium/higher/highest 明文 AAC；128k 选 `higher`、320k 选 `highest`，高音质由残像 `qsmusic2` 兜底。实测 128k/320k 文件头 `ftyp M4A`、flac 为 `fLaC`，均 Range 206。
+- **QQ 官方 vkey 文件名变体**：参考杰翔音乐源 v2.4.8「QQ越权」，filename 由单一 mediaMid 扩展为 `mediaMid` / `songmid+songmid` / `songmid` 三种形态依次尝试。
+- **未接入项**：残像网易仅回 `music.163.com/song/media/outer/url` 跳转（Range 得 HTML）、酷狗回 400、咪咕对 copyrightId 回 404；`adad23u.appinstall.life` 有 Joken JS 挑战未取到源码；墨澜音乐源自校验 + 远程 verify，未提取明文后端。
+- **失效告警**：Thomas 网易 `musicapi.haitangw.net/music/wy_song_kw.php` 已 404 下线（kw/kg 路径仍可用）；oiapi、toubiec、lerd、yaohud、chksz、zrcdy、zddyr 等杰翔系网易后端在本沙箱全部不可用；网易官方 `player/url` 返回 `url:null code 404`。网易链路需真机复测。
+- **GZ_Music 分析**：3.1.2 APK 使用自研 `em.register` 插件体系；QQ 走 `u.y.qq.com/cgi-bin/musicu.fcg` + `GetVkey/UrlGetVkey/CgiGetDownUrl`，酷狗走 `gateway.kugou.com`（签名常量含 `OIlwieks28dk2k092lksi2UIkp` 与 `...20489` 变体），与 LX 自定义源不同体系。
+- **LX-X 跟进**：baiji6 下游已接入汽水（qs）搜索/播放/逐字歌词与 CENC 解密，音质类型为 `128k | 320k | flac | hires | atmos | atmos_plus | master`，本脚本均已映射。
+
 ## 夏·立夏 (2026-12-20，拾光音源)
 
 - **单平台拆分**：MusicFree 与 QZMusic 不再共用「仅 QQ」单文件，改为五个单平台插件——`mf/lumen-tx.js`、`mf/lumen-wy.js`、`mf/lumen-kw.js`、`mf/lumen-kg.js`、`mf/lumen-mg.js` 与 `qz/` 下同名五个文件。每个插件自带搜索、取链与歌词，安装后独立可用。

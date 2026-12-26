@@ -1,7 +1,7 @@
 /**
  * @name 拾光音源
- * @description 聚合五平台与 MF 转 LX 上游的自定义音源（夏·立夏版）｜拾った光を、歌に還す。
- * @version 夏·立夏
+ * @description 聚合五平台、汽水音乐与 MF 转 LX 上游的自定义音源（夏·小满版）｜拾った光を、歌に還す。
+ * @version 夏·小满
  * @author 栀夏
  * @homepage https://github.com/Miao-moe/Lumen-Music-Source
  * @tx_cookie null
@@ -13,6 +13,18 @@
  * @apizero_key null
  * @migu_wen_key null
  * @changelog
+ *   - 夏·小满 残像 API、汽水音乐与 QQ 文件名变体（2026-12-27）：
+ *     1) 接入残像 API（api.cxzja.cn）：QQ 支持 128/320/flac/hires/master/atmos，
+ *        酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res；
+ *        用户 token 以「XOR + Base64」存入 KEY_VAULT.canxiang，请求时 unlockKey 还原，
+ *        加密不影响接口返回，@canxiang_token 仍可覆盖。实测 QQ《晴天》flac/master、
+ *        酷我 320、汽水 highest 均 Range 206；
+ *     2) 新增「汽水音乐（qs）」平台：官方 seo_track（beta-luna.douyin.com / api.qishui.com）
+ *        提供明文 AAC 128k/320k，高音质由残像 qsmusic2 兜底；CENC 加密档不移植；
+ *     3) QQ 官方 vkey 参考杰翔「越权」策略，filename 增加 songmid 双写/单写变体；
+ *     4) 残像网易（仅 163 外链跳转）、酷狗（400）、咪咕（404）本轮实测不可用，未接入；
+ *     5) GZ_Music APK 分析结论：其酷狗/QQ 为官方 musicu + gateway.kugou.com 自研 EM 插件，
+ *        与 LX 自定义源不同体系，详见 任务记录.md。
  *   - 夏·立夏 单平台插件与订阅（2026-12-20）：
  *     1) MusicFree 与 QZMusic 由「仅 QQ 单文件」拆分为五个单平台插件
  *        （tx / wy / kw / kg / mg），每个插件自带搜索、取链与歌词，互不依赖；
@@ -156,7 +168,7 @@ const KEY_VAULT = {
   miguYnx: 'GhgKGgkYHSI=',                                      // 固定防爬 header: ynx
   miguDes: 'YURXWiUNHSEEDwo1e0dTWFdPWDwYUyAnKiMjLj0kERMGKVNc',  // 固定防爬 header: des
   miguWen: 'ZUQHXFhQQTJSE1VwU1VRVEdDV0dZQzVCVQlUUUEyUUQ=',       // 温·咪咕公共接口 key
-  canxiang: 'MBULFAUAHDA+AgorV15tBBNEVw==',                     // 残像 API token
+  canxiang: 'MgQMQV9ZFzFUEAZ2VwRRBxNFVhcPQWRAVVgOBxBmA0cBcwRWAQJHFFBACU1nTAZcDgUXZg==', // 残像 API（api.cxzja.cn）用户 token
   miguAppToken: 'a0BdWFxQQmdRR1Z0AgICBhZOVEdYQGZNVlhYJEdjVUdWcAcCBHcXT1JHWUVkNVBZX1VGE1Y3UHYGAwZzFkNVQF9GZ0RTVFtVRWNWRlYBAHYAcBRGV0RbR2RHUlxaJ0VlVkJXBQR0BA8VQVZAXjFlR1MpXidEElJGVnABAAEHETBVRVpGYE1WWlpTQWBXQFZ0AQIEBRBAUkdaQGBAVlxfWEFiUk9WcwQGBAAVQlJGX0JlQFZYX1BBblJPVnkBAAEFEEZRRlxEY0BVXlVZNxYnNFV0AgACABBEUkdfRGBEVl5fVUJiUUZUdgZ0BgEWT1JAWTVnQFNfW1lGE1JEUQUECAZzF0JVTF9GZzJQW1lXRBVVM1BxdHYCBhFGVkxZRmVHJ1UtUkFkIEJQeAJ1AwVnMlYzXkxrRlUtVCNLYFlOI3MCAAQEZUBRR1kyEkRdLipQQhQiQyR4c3ECAg==', // 咪咕官方 listen-url v2.4 设备 token
   miguAversionid: 'FzJcWFRYSm5YRSR1cwIKdxVCWENUNWoyIVwtJTNnVkJccwsHCgEbNCJGVTAXQycvWlkxYllCJHFwcXNwYE9XMC9BakddKFQlShIlRyR0CwALAho3WTNVMRFCXVxVWEVlWEAhBnYAdgUaRyVDLTYRN1NVVVNKFiVGJ3UFdAsPFEFYNi9MEUxdLyglNxQkM115BAIKcBtPIERURmQxXFRaJ0tjWEFdAXYDCwRiQSBHVUVlNVxeVCAzY1lBXXELCQUBGjU=', // 咪咕官方 listen-url v2.4 aversionid
 }
@@ -288,6 +300,7 @@ const MUSIC_QUALITY = {
   tx: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
   kg: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
   mg: ['128k', '320k', 'flac', 'flac24bit', 'hires', 'atmos', 'atmos_plus', 'master'],
+  qs: ['128k', '320k', 'flac', 'flac24bit'],
 }
 const MUSIC_SOURCE = Object.keys(MUSIC_QUALITY)
 const LOWEST_QUALITY = '128k'
@@ -670,6 +683,10 @@ const TX_BACKENDS = [
     fetch: vkeysLinkQQ,
   },
   {
+    name: '残像QQ',
+    fetch: (songmid, quality, musicInfo) => cxQQ(songmid, quality, musicInfo),
+  },
+  {
     name: 'QQ官方vkey',
     fetch: async (songmid, quality, musicInfo = {}) => {
       const fileInfo = TX_FILE_CONFIG[quality]
@@ -677,28 +694,40 @@ const TX_BACKENDS = [
       // 文件名使用 strMediaMid，songmid 只作为查询参数；登录时 uin 必须与 Cookie 一致。
       const meta = await resolveQQMeta(songmid, musicInfo)
       const mediaMid = meta.mediaMid || meta.songmid
-      const file = fileInfo.s + mediaMid + fileInfo.e
       const loginInfo = getTxLoginInfo()
-      const reqData = {
-        req_0: {
-          module: 'vkey.GetVkeyServer', method: 'CgiGetVkey',
-          param: {
-            filename: [file], guid: randomGuid(), songmid: [meta.songmid], songtype: [0],
-            uin: loginInfo.uin, loginflag: HAS_TX_COOKIE ? 1 : 0, loginType: loginInfo.loginType, platform: '20',
+      // 夏·小满：参考杰翔「QQ越权」，filename 除 mediaMid 外再尝试 songmid 双写/单写；
+      // 部分歌曲只认 songmid 文件名，多试两种形态可提高无 Cookie 时的命中率。
+      const fileCandidates = [
+        fileInfo.s + mediaMid + fileInfo.e,
+        fileInfo.s + meta.songmid + meta.songmid + fileInfo.e,
+        fileInfo.s + meta.songmid + fileInfo.e,
+      ]
+      const tried = new Set()
+      for (const file of fileCandidates) {
+        if (tried.has(file)) continue
+        tried.add(file)
+        const reqData = {
+          req_0: {
+            module: 'vkey.GetVkeyServer', method: 'CgiGetVkey',
+            param: {
+              filename: [file], guid: randomGuid(), songmid: [meta.songmid], songtype: [0],
+              uin: loginInfo.uin, loginflag: HAS_TX_COOKIE ? 1 : 0, loginType: loginInfo.loginType, platform: '20',
+            },
           },
-        },
-        loginUin: loginInfo.uin,
-        comm: { uin: loginInfo.uin, format: 'json', ct: 24, cv: 0 },
-      }
-      const headers = { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/' }
-      if (HAS_TX_COOKIE) headers.Cookie = TX_COOKIE
-      const res = await httpFetch('https://u.y.qq.com/cgi-bin/musicu.fcg', { method: 'POST', timeout: 5000, headers, body: JSON.stringify(reqData) })
-      const d = res.body
-      if (d && d.req_0 && d.req_0.data && d.req_0.data.midurlinfo && d.req_0.data.midurlinfo[0] && d.req_0.data.midurlinfo[0].purl) {
-        const sip = (d.req_0.data.sip && d.req_0.data.sip.length) ? d.req_0.data.sip : ['https://dl.stream.qqmusic.qq.com/']
-        const full = sip[Math.floor(Math.random() * sip.length)] + d.req_0.data.midurlinfo[0].purl
-        if (isTxTrialUrl(full)) throw contentError('QQ官方vkey: 仅试听片段（RS），配置 @tx_cookie 可按账号权限获取')
-        return normalizeUrl(full).replace(/^http:\/\//, 'https://')
+          loginUin: loginInfo.uin,
+          comm: { uin: loginInfo.uin, format: 'json', ct: 24, cv: 0 },
+        }
+        const headers = { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/' }
+        if (HAS_TX_COOKIE) headers.Cookie = TX_COOKIE
+        const res = await httpFetch('https://u.y.qq.com/cgi-bin/musicu.fcg', { method: 'POST', timeout: 5000, headers, body: JSON.stringify(reqData) })
+        const d = res.body
+        const info = d && d.req_0 && d.req_0.data && d.req_0.data.midurlinfo && d.req_0.data.midurlinfo[0]
+        if (info && info.purl) {
+          const sip = (d.req_0.data.sip && d.req_0.data.sip.length) ? d.req_0.data.sip : ['https://dl.stream.qqmusic.qq.com/']
+          const full = sip[Math.floor(Math.random() * sip.length)] + info.purl
+          if (isTxTrialUrl(full)) throw contentError('QQ官方vkey: 仅试听片段（RS），配置 @tx_cookie 可按账号权限获取')
+          return normalizeUrl(full).replace(/^http:\/\//, 'https://')
+        }
       }
       throw contentError('QQ官方vkey: 无数据')
     },
@@ -816,6 +845,18 @@ const KW_BACKENDS = [
       const rid = getKwRid(musicInfo, songmid)
       if (!rid) throw contentError('Thomas 酷我: 缺少 rid')
       return mfThomas('kw', rid, quality)
+    },
+  },
+  {
+    name: '残像酷我',
+    fetch: async (songmid, quality, musicInfo = {}) => {
+      const br = CX_KW_BR[quality]
+      if (!br) throw contentError('残像酷我: 不支持的音质')
+      const rid = getKwRid(musicInfo, songmid)
+      if (!rid) throw contentError('残像酷我: 缺少 rid')
+      const url = await cxFetch('kwmusic', { id: rid, br })
+      if (isKuwoHotlinkRiskUrl(url)) throw contentError('残像酷我: 防盗链地址')
+      return url
     },
   },
   {
@@ -1301,6 +1342,103 @@ const MG_BACKENDS = [
   },
 ]
 
+// ==================== 残像 API（api.cxzja.cn） ====================
+// 夏·小满新增。用户 token 默认加密存放于 KEY_VAULT.canxiang，可用 @canxiang_token 覆盖；
+// 加密只影响存储，请求时由 unlockKey 还原后原样携带，不影响接口返回。
+// 实测（2026-12-27）：QQ《晴天》flac/master 均 Range 206（fLaC）；酷我 228908 br=320 为 206（ID3）。
+// 残像网易只回 163 外链跳转、酷狗对测试 hash 回 400、咪咕对 copyrightId 回 404，故不接入这三端。
+const CX_API_BASE = 'https://api.cxzja.cn/api'
+const CX_QQ_BR = {
+  '128k': ['128'],
+  '320k': ['320', '128'],
+  flac: ['flac', '320'],
+  flac24bit: ['master', 'atmos', 'hires', 'flac', '320'],
+}
+const CX_KW_BR = { '128k': '128', '320k': '320', flac: 'flac', flac24bit: 'flac' }
+const CX_QS_BR = { '128k': 'higher', '320k': 'highest', flac: 'lossless', flac24bit: 'hi_res' }
+
+const cxFetch = async (path, params) => {
+  if (!CANXIANG_TOKEN) throw contentError('残像: 未配置 @canxiang_token')
+  const query = objToForm(Object.assign({ token: CANXIANG_TOKEN, mode: 'json' }, params))
+  const res = await httpFetch(CX_API_BASE + '/' + path + '?' + query, {
+    method: 'GET', timeout: 4500,
+    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+  })
+  const d = res.body
+  const data = d && d.data
+  const url = data && (data.play_url || data.url)
+  if (d && Number(d.code) === 200 && url) return normalizeUrl(url)
+  throw contentError('残像' + path + ': ' + ((d && (d.msg || d.message)) || '无可用直链'))
+}
+
+const cxQQ = async (songmid, quality, musicInfo = {}) => {
+  const brList = CX_QQ_BR[quality]
+  if (!brList) throw contentError('残像QQ: 不支持的音质')
+  const meta = await resolveQQMeta(songmid, musicInfo)
+  let lastError = '无可用直链'
+  for (const br of brList) {
+    try {
+      const url = await cxFetch('qqmusic', { id: meta.songmid, br })
+      if (isTxTrialUrl(url)) { lastError = br + ' 仅试听片段'; continue }
+      return url.replace(/^http:\/\//, 'https://')
+    } catch (e) { lastError = (e && e.message) || lastError }
+  }
+  throw contentError('残像QQ: ' + lastError)
+}
+
+// ==================== 汽水音乐后端池 ====================
+// 官方 seo_track 提供明文 AAC（medium/higher/highest），只覆盖 128k/320k；
+// 无损与 Hi-Res 由残像 qsmusic2 提供。加密 CENC 档需要客户端解密，这里只用明文档。
+const QS_DETAIL_HOSTS = [
+  'https://beta-luna.douyin.com/luna/h5/seo_track',
+  'https://api.qishui.com/luna/h5/seo_track',
+]
+const QS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
+
+const qsOfficial = async (songmid, quality) => {
+  if (quality !== '128k' && quality !== '320k') throw contentError('汽水官方: 仅支持 128k/320k')
+  const trackId = String(songmid || '').replace(/^qs_/, '').trim()
+  if (!trackId) throw contentError('汽水官方: 缺少 track_id')
+  const want = quality === '128k' ? 'higher' : 'highest'
+  let lastError = '无可用直链'
+  for (const host of QS_DETAIL_HOSTS) {
+    try {
+      const res = await httpFetch(host + '?track_id=' + encodeURIComponent(trackId), {
+        method: 'GET', timeout: 4500,
+        headers: { 'User-Agent': QS_UA, Accept: 'application/json', Referer: 'https://music.douyin.com/' },
+      })
+      const d = res.body
+      let videoModel = d && d.track_player && d.track_player.video_model
+      if (typeof videoModel === 'string') {
+        try { videoModel = JSON.parse(videoModel) } catch (e) { videoModel = null }
+      }
+      const list = (videoModel && videoModel.video_list) || []
+      const usable = list.filter(v => v && (v.main_url || v.backup_url)
+        && (!v.encryption_method || v.encryption_method === 'none'))
+      if (!usable.length) { lastError = '该曲目无明文播放档'; continue }
+      const picked = usable.find(v => v.video_meta && v.video_meta.quality === want) || usable[usable.length - 1]
+      const url = picked && (picked.main_url || picked.backup_url)
+      if (url) return normalizeUrl(url)
+      lastError = '播放地址为空'
+    } catch (e) { lastError = (e && e.message) || lastError }
+  }
+  throw contentError('汽水官方: ' + lastError)
+}
+
+const QS_BACKENDS = [
+  { name: '汽水官方', fetch: qsOfficial },
+  {
+    name: '残像汽水',
+    fetch: async (songmid, quality) => {
+      const br = CX_QS_BR[quality]
+      if (!br) throw contentError('残像汽水: 不支持的音质')
+      const trackId = String(songmid || '').replace(/^qs_/, '').trim()
+      if (!trackId) throw contentError('残像汽水: 缺少 track_id')
+      return cxFetch('qsmusic2', { id: trackId, br })
+    },
+  },
+]
+
 // ==================== 统一音源注册表 ====================
 // 平台名称、音质和后端在同一处注册，事件处理与初始化不再各自维护映射。
 const SOURCE_CONFIG = {
@@ -1309,6 +1447,7 @@ const SOURCE_CONFIG = {
   tx: { name: 'QQ音乐', qualitys: MUSIC_QUALITY.tx, backends: TX_BACKENDS },
   kg: { name: '酷狗音乐', qualitys: MUSIC_QUALITY.kg, backends: KG_BACKENDS },
   mg: { name: '咪咕音乐', qualitys: MUSIC_QUALITY.mg, backends: MG_BACKENDS },
+  qs: { name: '汽水音乐', qualitys: MUSIC_QUALITY.qs, backends: QS_BACKENDS },
 }
 
 // ==================== 歌曲 ID 提取与音质候选 ====================
@@ -1318,6 +1457,7 @@ const getSongIdBySource = (source, musicInfo = {}) => {
   if (source === 'mg') return musicInfo.copyrightId || musicInfo.copyright_id || musicInfo.contentId || musicInfo.songmid || musicInfo.id || musicInfo.hash || ''
   if (source === 'tx') return musicInfo.songmid || musicInfo.mediaMid || musicInfo.strMediaMid || musicInfo.songId || musicInfo.id || musicInfo.hash || ''
   if (source === 'wy') return musicInfo.hash || musicInfo.songmid || musicInfo.id || '' // LX 网易源 hash 即数字 id
+  if (source === 'qs') return String(musicInfo.songmid || musicInfo.trackId || musicInfo.id || '').replace(/^qs_/, '')
   return musicInfo.hash || musicInfo.songmid || musicInfo.id || ''
 }
 
@@ -1498,7 +1638,7 @@ MUSIC_SOURCE.forEach((item) => {
 send(EVENT_NAMES.inited, { openDevTools: false, sources: musicSources })
 
 // 启动日志（同时写入环形缓冲，可用 __coconutLog.dump() 导出）
-Logger.info('INIT', '拾光音源 夏·立夏 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
+Logger.info('INIT', '拾光音源 夏·小满 已加载完成 (' + (env || 'unknown') + (version ? '，LX ' + version : '') + ')')
 Logger.info('INIT', '平台顺序: ' + MUSIC_SOURCE.join(' -> '))
 Logger.info('INIT', '后端数: ' + MUSIC_SOURCE.map(key => SOURCE_CONFIG[key].name + '=' + SOURCE_CONFIG[key].backends.length).join(' | '))
 Logger.info('INIT', '兜底策略: MF/LX 顺序兜底 + 路由冷却 ' + Math.round(BACKEND_COOLDOWN_MS / 60000) + ' 分钟 + 单后端 ' + BACKEND_TIMEOUT_MS + 'ms + 总预算 ' + REQUEST_BUDGET_MS + 'ms')
