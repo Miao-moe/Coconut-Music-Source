@@ -15,8 +15,7 @@
  * @changelog
  *   - 夏·小满 残像 API、汽水音乐与 QQ 文件名变体（2026-12-27）：
  *     1) 接入残像 API（api.cxzja.cn）：QQ 支持 128/320/flac/hires/master/atmos，
- *        酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res；
- *        @canxiang_token 可覆盖默认值。实测 QQ《晴天》flac/master、
+ *        酷我支持 128/320/flac，汽水支持 higher/highest/lossless/hi_res；实测 QQ《晴天》flac/master、
  *        酷我 320、汽水 highest 均 Range 206；
  *     2) 新增「汽水音乐（qs）」平台：官方 seo_track（beta-luna.douyin.com / api.qishui.com）
  *        提供明文 AAC 128k/320k，高音质由残像 qsmusic2 兜底；CENC 加密档不移植；
